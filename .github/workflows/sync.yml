@@ -1,0 +1,60 @@
+# Daily stateless sync of the last 7 days from Garmin to Homefolder.
+#
+# Does nothing until the HOMEFOLDER_ORIGIN secret is set, so it stays quiet in forks that don't use it.
+# The origin is a secret rather than a variable so logs mask it: it names your Homefolder account.
+# To enable it in your fork (Settings -> Secrets and variables -> Actions):
+#   secrets:   GARMIN_PERSONAL_API_KEY  from https://connect.garmin.com/app/settings/personalApiToken
+#              HOMEFOLDER_TOKEN         approve one with the link under "Homefolder setup" in README.md
+#              HOMEFOLDER_ORIGIN        e.g. https://you.homefolder.ai
+#   variables: TZ                       optional, IANA timezone name, e.g. Europe/Berlin (default America/Chicago)
+#              GARMIN_EXCLUDE           optional, datasets your account doesn't use, e.g.
+#                                       menstrual-cycle,menstrual-day; otherwise every run reports them failed
+#              HOMEFOLDER_PREFIX        optional, parent topic (default fitness)
+# Forks need Actions enabled once (Actions tab). GitHub pauses scheduled workflows after 60 days
+# without commits to a public repository; re-enable it from the Actions tab when that happens.
+# The Garmin key expires after at most a year: replace the secret when it does.
+name: Sync
+
+on:
+  schedule:
+    - cron: "23 7 * * *"
+  workflow_dispatch:
+    inputs:
+      days:
+        description: Days to sync, ending today
+        default: "7"
+
+concurrency:
+  group: sync
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    # A job-level `if:` can't read secrets, so the steps check this instead.
+    env:
+      HOMEFOLDER_ORIGIN: ${{ secrets.HOMEFOLDER_ORIGIN }}
+    steps:
+      - name: Not configured
+        if: env.HOMEFOLDER_ORIGIN == ''
+        run: echo "::notice::Sync is off until the HOMEFOLDER_ORIGIN secret is set (see README.md)."
+      - uses: actions/checkout@v5
+        if: env.HOMEFOLDER_ORIGIN != ''
+      - uses: actions/setup-python@v6
+        if: env.HOMEFOLDER_ORIGIN != ''
+        with:
+          python-version: "3.12"
+      - name: Sync
+        if: env.HOMEFOLDER_ORIGIN != ''
+        env:
+          GARMIN_PERSONAL_API_KEY: ${{ secrets.GARMIN_PERSONAL_API_KEY }}
+          HOMEFOLDER_TOKEN: ${{ secrets.HOMEFOLDER_TOKEN }}
+          HOMEFOLDER_PREFIX: ${{ vars.HOMEFOLDER_PREFIX || 'fitness' }}
+          TZ: ${{ vars.TZ || 'America/Chicago' }}
+          DAYS: ${{ inputs.days || '7' }}
+          EXCLUDE: ${{ vars.GARMIN_EXCLUDE }}
+        run: PYTHONPATH=src python -m garmin_export sync --days "$DAYS" --exclude "$EXCLUDE"

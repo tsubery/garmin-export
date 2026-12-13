@@ -1,0 +1,60 @@
+# garmin-export
+
+> Command-line tool that exports a person's Garmin Connect data through Garmin's Personal API into plain files: one JSON file per dataset per day, one file per activity, and original FIT files. It writes to a local directory and/or a Homefolder tenant (https://homefolder.ai/llms.txt). Python 3.10+, standard library only, no runtime dependencies.
+
+Two modes. `archive DIR` exports the whole history once and afterwards fetches only what the directory lacks plus the most recent days. `sync` is stateless: it fetches the last N days (default 7) on every run and relies on the destination to absorb identical rewrites. It is meant for cron and the daily GitHub Actions workflow.
+
+## Code map
+
+- [src/garmin_export/cli.py](src/garmin_export/cli.py): argparse commands (`archive`, `sync`, `homefolder-link`, `datasets`), key and token loading, logging and progress setup, and exit codes: 0 complete, 1 some requests failed (the next run retries), 2 a destination failed.
+- [src/garmin_export/exporter.py](src/garmin_export/exporter.py): `Exporter.run` loops over datasets, then activities, then profile snapshots. It holds the best-effort policy (`MAX_CONSECUTIVE_FAILURES`) and history discovery.
+- [src/garmin_export/datasets.py](src/garmin_export/datasets.py): the endpoint table (`DATASETS`, `SNAPSHOTS`, `ACTIVITY_KINDS`), date windowing and splitting responses by day. `_check_definitions()` validates the table at import.
+- [src/garmin_export/garmin.py](src/garmin_export/garmin.py): `GarminClient`. Exchanges the API key for a JWT, refreshes it, treats 404 as "no data" and reports each request to the progress display.
+- [src/garmin_export/http.py](src/garmin_export/http.py): the urllib wrapper. Retries 429/5xx and network errors with backoff and `Retry-After`, and logs every response at debug level.
+- [src/garmin_export/sinks.py](src/garmin_export/sinks.py): `LocalSink` (atomic writes) and `HomefolderSink` (`PUT /v1/documents/{topic}/{filename}`), plus `setup_link()`, which builds the Homefolder approval link.
+- [src/garmin_export/archive.py](src/garmin_export/archive.py): the archive manifest `.garmin-export.json`, which records the date ranges already fetched for each dataset.
+- [src/garmin_export/progress.py](src/garmin_export/progress.py): stderr progress lines and `ProgressLogHandler`, which keeps log records off the progress line.
+- [docs/garmin-personal-openapi.json](docs/garmin-personal-openapi.json): Garmin's Personal API spec, extracted from their Swagger page. It is the source of truth for paths, parameters and range limits.
+- [tests/test_end_to_end.py](tests/test_end_to_end.py): runs `main()` against one local HTTP server that fakes both Garmin and Homefolder. Most behaviour is tested here.
+- [.github/workflows/sync.yml](.github/workflows/sync.yml): the daily sync for forks. [.github/workflows/ci.yml](.github/workflows/ci.yml): tests and lint.
+
+## How a run flows
+
+1. `cli.run` builds a `GarminClient`, the sinks and an `Exporter`. In archive mode with no recorded start, `discover_history_start()` finds the first day with data.
+2. For each dataset the exporter works out the date ranges to fetch: archive gaps, or the whole requested range in sync mode. It cuts them into windows no larger than `Dataset.window`, or single days for per-day endpoints (those whose path or params contain `{date}`).
+3. Each window is one progress line and one request. The response is split into days by `item_date()` and each day is written as `<folder>/garmin.<YYYY-MM-DD>.json` to every sink.
+4. Activities: a search per 365-day window, then for each activity its details, its workouts and the original file (a zip, unpacked). Files are named `garmin.<day>_<activityId>.<ext>`.
+5. Profile snapshots are fetched last and overwritten on every run.
+6. In archive mode a window is marked covered only after it succeeded, and never inside the recent window (`--recent-days`), because Garmin keeps revising recent days.
+
+## Invariants and conventions
+
+- Every file name starts with `FILE_PREFIX` (`garmin.`), so exporters for other devices can share folders and Homefolder topics. Folder names are dataset names, the activity kinds, or `profile`, and are vendor-neutral. Homefolder topics are `<prefix>/<folder>`, with prefix `fitness` by default.
+- A request failure costs only its window. A window that failed is not marked covered, so the next archive run retries it. Five failures in a row end that dataset for the run. Destination failures (`SinkError`) and `AssertionError` are never swallowed: they stop the run.
+- Assertions guard programming invariants: window sizes, dates inside windows, file names, paths staying inside the archive, and one request at a time. A failing assertion means a bug, not bad data. Bad or surprising API data is logged as a warning instead.
+- Garmin requests are sequential. The progress display asserts this.
+- Credentials travel only in the `Authorization` header, added as unredirected so downloads that redirect don't leak them. URLs carry no secrets, which is why they may be logged. Never log the API key, the JWT or the Homefolder token. A test checks the debug log for them.
+- Homefolder topics are created when the owner approves the link from `setup_link()`: exact `create`+`update` grants make records topics. The exporter never configures topics itself. A 401/403/404/409 from Homefolder exits with that link.
+
+## Adding a dataset
+
+1. Find the endpoint in `docs/garmin-personal-openapi.json`, including its maximum range if it has one.
+2. Add a `Dataset` to `DATASETS`:
+   - Use `{start}`/`{end}` (or `RANGE_PARAMS`) for range endpoints, or `{date}` for per-day ones.
+   - Set `window` to the documented maximum. Set `unwrap` when the response wraps its list in an object, and `multi` when a day can have several items.
+3. If its items carry the date somewhere new, teach `item_date()` to find it.
+4. Add a fake response in `FakeServer.do_GET` and a test. A new folder changes the Homefolder setup link in the README, which `ReadmeTest` checks against `folders()`. Regenerate the link with `garmin-export homefolder-link`.
+
+## Debugging
+
+- `--log-file run.log` writes a debug log: every request with status, size and duration, retries, archive coverage updates, and tracebacks for unexpected errors. Ask the user for this file first.
+- `-v` shows the same debug messages on stderr. `--no-progress` turns off progress lines, for example when reading logs in a pipe that should hold only log records.
+- Progress line marks: `●` the request succeeded, or returned 404, which means no data. `x` the request failed, and a WARNING with the URL and response follows. "no data" means nothing to write for that window.
+- Exit code 1 lists the incomplete datasets. Features an account lacks (menstrual cycle, nutrition) fail with 403 every run; users skip them with `-x`.
+- Dates are local: `TZ` decides what "today" is. It must be an IANA name such as `America/Chicago`, the default in `sync.yml`; `check_timezone()` warns about other values, which the C library silently treats as UTC.
+
+## Developing
+
+- Run the tests: `PYTHONPATH=src python3 -m unittest discover -s tests`. CI also runs `ruff check`.
+- Keep the standard library only. Supported Pythons are 3.10 to 3.14, so avoid newer syntax and APIs.
+- Comments should only say what the code can't: a constraint, a gotcha, or why the obvious approach was rejected.
