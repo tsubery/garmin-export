@@ -106,7 +106,9 @@ def run(args: argparse.Namespace, progress: NullProgress) -> int:
         end = today
     else:
         sinks = build_sync_sinks(args, selection)
-        exporter = Exporter(client, sinks, today=today, progress=progress, verbose=args.verbose)
+        seal_after_days = None if args.no_seal else args.seal_after_days
+        exporter = Exporter(client, sinks, today=today, progress=progress, verbose=args.verbose,
+                            seal_after_days=seal_after_days)
         end = args.until or today
         start = args.since or end - timedelta(days=args.recent_days - 1)
         if start > end:
@@ -202,6 +204,11 @@ def parse_args(argv: list[str] | None) -> argparse.Namespace:
                       help="sync the last N days, including today (default: 7)")
     sync.add_argument("--since", type=parse_date, help="first day to sync instead of --recent-days (backfill)")
     sync.add_argument("--until", type=parse_date, help="last day to sync (default: today)")
+    sync.add_argument("--seal-after-days", type=positive_int, default=6,
+                      help="mark a day's files final at destinations that support it (Homefolder) once the day "
+                           "is this old and the device has synced since it ended; original activity files are "
+                           "final at once (default: 6, the oldest day of the default window)")
+    sync.add_argument("--no-seal", action="store_true", help="never mark files final")
     dest = sync.add_argument_group("destinations (at least one)")
     dest.add_argument("-o", "--out", type=Path, help="local directory")
     dest.add_argument("--homefolder-origin", default=os.environ.get("HOMEFOLDER_ORIGIN"),

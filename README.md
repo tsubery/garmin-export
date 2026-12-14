@@ -118,6 +118,18 @@ Records are written with `PUT /v1/documents/{topic}/{file}`, so identical conten
 `unchanged` and a revised day replaces its record. If a token or topic is missing, sync stops
 and prints the link.
 
+**Sealing.** Files that Garmin has stopped changing are sent with `Final: true`, which makes them
+immutable in Homefolder. Neither a leaked token nor a buggy later run can then rewrite your
+history; at worst they can touch the last few days. Original activity files are final as soon as
+they are written. A day's files are final once the day is 6 days old (the oldest day of the
+default window, so the daily sync has already picked up any revisions) and your device has synced
+since the day ended, according to the last sync time in Garmin's daily summary (`user-summary`).
+A watch that hasn't synced for a while leaves its days provisional, so data it uploads later can
+still replace them. Without `user-summary` in the selection, only original files are sealed.
+If Garmin revises a day after it was sealed, the sealed version is kept and the run's summary
+counts it as `kept-sealed`. `--seal-after-days N` changes the age; `--no-seal` turns sealing off.
+Sealed documents are plain files on the Homefolder server, so the owner can still fix one by hand.
+
 The default parent topic is `fitness`, file names start with their source
 (`garmin.2026-12-10.json`). This way, an exporter for another device can then write to the same topics
 without colliding, and tools reading them don't need to change. `fitness` follows the

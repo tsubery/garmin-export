@@ -74,6 +74,8 @@ class FakeServer(BaseHTTPRequestHandler):
             if q["date"] in srv.broken_hr_days:
                 return self.reply(400, b"bad day")
             return self.json({"calendarDate": q["date"], "heartRateValues": [[0, 60]]})
+        if url.path == "/usersummary-service/usersummary/daily" and srv.last_sync:
+            return self.json({"calendarDate": q["calendarDate"], "lastSyncTimestampGMT": srv.last_sync})
         if url.path.startswith("/periodichealth-service/"):
             return self.reply(403, b"feature not enabled")
         if url.path.startswith("/goal-service/goal/user/effective/weightgoal/"):
@@ -116,7 +118,17 @@ class FakeServer(BaseHTTPRequestHandler):
         if topic not in self.server.topics:
             return self.reply(404, b'{"type":"about:blank","title":"Not Found","status":404}')
         previous = self.server.docs.get((topic, filename))
-        status = "created" if previous is None else "unchanged" if previous == body else "replaced"
+        final = self.headers.get("Final") == "true"
+        if (topic, filename) in self.server.final_docs:
+            if previous != body:
+                return self.reply(409, b'{"type":"about:blank","title":"Conflict","status":409}')
+            status = "unchanged"
+        elif previous == body:
+            status = "finalized" if final else "unchanged"
+        else:
+            status = "created" if previous is None else "replaced"
+        if final:
+            self.server.final_docs.add((topic, filename))
         self.server.docs[(topic, filename)] = body
         self.server.put_statuses.append(status)
         self.json({"status": status}, 201 if status == "created" else 200)
@@ -145,6 +157,8 @@ class CliTestCase(unittest.TestCase):
         srv.download_broken = False
         srv.activity_name = "Morning Run"
         srv.forbidden_topics = set()
+        srv.final_docs = set()
+        srv.last_sync = None
         threading.Thread(target=srv.serve_forever, daemon=True).start()
         self.addCleanup(srv.server_close)
         self.addCleanup(srv.shutdown)
@@ -183,6 +197,51 @@ class SyncTest(CliTestCase):
                                           "activity-workouts,activity-files,profile"):
         return self.cli(today, "sync", "--out", str(self.out), "--homefolder-origin", self.origin,
                         "-d", datasets, *args)
+
+    def final(self, folder):
+        return sorted(name for topic, name in self.server.final_docs if topic == f"fitness/{folder}")
+
+    SEALING = "steps,user-summary,activities,activity-files,profile"
+
+    def test_seals_days_once_old_and_synced_since(self):
+        self.server.last_sync = "2026-03-06T12:00:00.0"
+        self.assertEqual(self.sync(date(2026, 3, 10), "--since", "2026-03-01", datasets=self.SEALING), 0)
+        old_days = [f"garmin.{d}.json" for d in days("2026-03-01", "2026-03-04")]
+        self.assertEqual(self.final("steps"), old_days)
+        self.assertEqual(self.final("user-summary"), old_days)
+        self.assertEqual(self.final("activities"), [f"garmin.{ACTIVITY_DAY}_42.json"])
+        self.assertEqual(self.final("activity-files"), [f"garmin.{ACTIVITY_DAY}_42.fit"])
+        self.assertEqual(self.final("profile"), [])
+
+    def test_unsynced_days_stay_provisional(self):
+        self.server.last_sync = "2026-02-20T12:00:00.0"
+        self.sync(date(2026, 3, 10), "--since", "2026-03-01", datasets=self.SEALING)
+        self.assertEqual(self.final("steps"), [])
+        self.assertEqual(self.final("activities"), [])
+        self.assertEqual(self.final("activity-files"), [f"garmin.{ACTIVITY_DAY}_42.fit"], "originals never change")
+
+    def test_without_user_summary_only_original_files_are_sealed(self):
+        self.server.last_sync = "2026-03-06T12:00:00.0"
+        self.sync(date(2026, 3, 10), "--since", "2026-03-01", datasets="steps,activities,activity-files")
+        self.assertEqual(self.final("steps"), [])
+        self.assertEqual(self.final("activity-files"), [f"garmin.{ACTIVITY_DAY}_42.fit"])
+
+    def test_no_seal(self):
+        self.server.last_sync = "2026-03-06T12:00:00.0"
+        self.sync(date(2026, 3, 10), "--since", "2026-03-01", "--no-seal", datasets=self.SEALING)
+        self.assertEqual(self.server.final_docs, set())
+
+    def test_sealing_existing_documents_and_keeping_sealed_ones(self):
+        self.sync(date(2026, 3, 10), "--no-seal", datasets="steps,user-summary")
+        self.server.last_sync = "2026-03-06T12:00:00.0"
+        self.server.docs[("fitness/steps", "garmin.2026-03-05.json")] = b"revised after sealing"
+        self.server.final_docs.add(("fitness/steps", "garmin.2026-03-05.json"))
+        self.assertEqual(self.sync(date(2026, 3, 10), datasets="steps,user-summary"), 0)
+        self.assertIn("garmin.2026-03-04.json", self.final("steps"))
+        self.assertIn("finalized", self.server.put_statuses)
+        self.assertEqual(self.server.docs[("fitness/steps", "garmin.2026-03-05.json")], b"revised after sealing")
+        self.assertRegex(self.stderr, r"Done: .*1 kept-sealed")
+        self.assertNotIn("expected one of", self.stderr)
 
     def test_last_days_to_local_and_homefolder(self):
         self.assertEqual(self.sync(date(2026, 3, 3)), 0)

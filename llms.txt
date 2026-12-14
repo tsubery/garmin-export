@@ -35,7 +35,8 @@ Two modes. `archive DIR` exports the whole history once and afterwards fetches o
 - Garmin requests are sequential. The progress display asserts this.
 - Credentials travel only in the `Authorization` header, added as unredirected so downloads that redirect don't leak them. URLs carry no secrets, which is why they may be logged. Never log the API key, the JWT or the Homefolder token. A test checks the debug log for them.
 - Activity ids and titles are personal: an id opens the activity if it is shared, and Actions logs of public repositories are public. Below debug level they appear only with `Exporter.verbose` (`-v`, the default when stderr is a terminal). Warnings about activity requests show `HTTP <status>` instead of the URL, and HTTP retry warnings show only the host.
-- Homefolder topics are created when the owner approves the link from `setup_link()`: exact `create`+`update` grants make records topics. The exporter never configures topics itself. A 401/403/404/409 from Homefolder exits with that link.
+- Homefolder topics are created when the owner approves the link from `setup_link()`: exact `create`+`update` grants make records topics. The exporter never configures topics itself. A 401/403/404 from Homefolder exits with that link. A 409 means the document is final with other content: `HomefolderSink` keeps it and returns `kept-sealed`.
+- Sealing (`Final: true`) only in `sync`: original activity files always; day files and activity details when `Exporter.sealed(day)`, i.e. the day is `--seal-after-days` old and the latest `lastSyncTimestampGMT` from `user-summary` is after the day's local end. `user-summary` therefore runs first. Profile snapshots are never final. Without a sync time nothing day-based is sealed: when unsure, stay provisional.
 
 ## Adding a dataset
 

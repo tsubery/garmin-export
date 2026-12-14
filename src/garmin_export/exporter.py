@@ -24,7 +24,8 @@ import time
 import zipfile
 from collections import Counter
 from collections.abc import Iterator
-from datetime import date, timedelta
+from datetime import date, datetime, timedelta, timezone
+from datetime import time as clock
 from pathlib import Path
 from typing import Any, Protocol
 
@@ -66,12 +67,12 @@ class DatasetError(Exception):
 
 
 class Sink(Protocol):
-    def put(self, folder: str, filename: str, data: bytes, content_type: str) -> str: ...
+    def put(self, folder: str, filename: str, data: bytes, content_type: str, final: bool = False) -> str: ...
 
 
 class Exporter:
     def __init__(self, client: GarminClient, sinks: list[Sink], *, today: date, archive: Archive | None = None,
-                 progress: NullProgress | None = None, verbose: bool = False):
+                 progress: NullProgress | None = None, verbose: bool = False, seal_after_days: int | None = None):
         assert sinks, "at least one sink"
         self.client = client
         self.sinks = sinks
@@ -81,6 +82,13 @@ class Exporter:
         # Activity ids and titles are personal (an id opens the activity if it is public), and
         # CI logs of public repositories are public, so they are shown only when asked for.
         self.verbose = verbose
+        # Sealed (final) files can't be replaced at destinations that support it. A day is sealed
+        # once it is seal_after_days old and the device has synced since it ended, so partial
+        # data from a watch that hasn't synced yet stays replaceable. None turns sealing off.
+        assert seal_after_days is None or seal_after_days >= 1, seal_after_days
+        self.seal_after_days = seal_after_days
+        # Latest device sync seen in user-summary responses, in UTC.
+        self.last_sync: datetime | None = None
         # Write statuses summed over sinks ("created", "replaced", "unchanged", ...).
         self.counts: Counter[str] = Counter()
         # Files exported, each counted once however many sinks received it.
@@ -100,6 +108,8 @@ class Exporter:
             jobs.append(("activities", None))
         if "profile" in selection:
             jobs.append(("profile", None))
+        # Its responses say when the device last synced, which sealing the other datasets needs.
+        jobs.sort(key=lambda job: job[0] != "user-summary")
         for name, dataset in jobs:
             started = time.monotonic()
             try:
@@ -190,9 +200,28 @@ class Exporter:
         else:
             by_day = split_by_day(ds, response, start, end)
         assert all(start <= day <= end for day in by_day), f"{ds.name}: day outside {start}..{end}"
+        if ds.name == "user-summary":
+            for value in by_day.values():
+                self._note_sync(value)
         for day, value in sorted(by_day.items()):
-            self.write_json(ds.name, f"{day.isoformat()}.json", value)
+            self.write_json(ds.name, f"{day.isoformat()}.json", value, final=self.sealed(day))
         return len(by_day)
+
+    def _note_sync(self, summary: Any) -> None:
+        synced = _parse_utc(summary.get("lastSyncTimestampGMT") if isinstance(summary, dict) else None)
+        if synced and (self.last_sync is None or synced > self.last_sync):
+            self.last_sync = synced
+            log.debug("last device sync %s", synced.isoformat())
+
+    def sealed(self, day: date | None) -> bool:
+        """Whether files for this day are final: old enough, and synced after the day ended."""
+        if self.seal_after_days is None or day is None or self.last_sync is None:
+            return False
+        if day > self.today - timedelta(days=self.seal_after_days):
+            return False
+        # The day ends at local midnight; TZ decides what local is, as it does for "today".
+        day_end = datetime.combine(day + timedelta(days=1), clock()).astimezone(timezone.utc)
+        return self.last_sync > day_end
 
     def export_activities(self, start: date, end: date, kinds: list[str]) -> None:
         ranges = self._ranges("activities", start, end)
@@ -224,7 +253,7 @@ class Exporter:
                     before = self.files_written
                     for kind in todo:
                         try:
-                            self._export_activity_part(kind, activity_id, stem, summary)
+                            self._export_activity_part(kind, activity_id, stem, summary, day)
                         except (SinkError, AssertionError):
                             raise
                         except Exception as e:
@@ -267,23 +296,26 @@ class Exporter:
                 return
             offset += ACTIVITY_PAGE_SIZE
 
-    def _export_activity_part(self, kind: str, activity_id: int, stem: str, summary: dict) -> None:
+    def _export_activity_part(self, kind: str, activity_id: int, stem: str, summary: dict,
+                              day: date | None) -> None:
         if kind == "activities":
             detail = self.client.get_json(f"/activity-service/activity/{activity_id}")
-            self.write_json(kind, f"{stem}.json", detail if has_data(detail) else summary)
+            self.write_json(kind, f"{stem}.json", detail if has_data(detail) else summary, final=self.sealed(day))
         elif kind == "activity-workouts":
             workouts = self.client.get_json(f"/activity-service/activity/{activity_id}/workouts")
             if has_data(workouts):
-                self.write_json(kind, f"{stem}.json", workouts)
+                self.write_json(kind, f"{stem}.json", workouts, final=self.sealed(day))
         else:
             self.write_activity_files(activity_id, stem)
 
     def write_activity_files(self, activity_id: int, stem: str) -> None:
         content = self.client.get_bytes(f"/download-service/files/activity/{activity_id}")
+        # The original upload never changes, so it is final from the start.
+        final = self.seal_after_days is not None
         try:
             archive = zipfile.ZipFile(io.BytesIO(content))
         except zipfile.BadZipFile:
-            self.write("activity-files", f"{stem}.bin", content, "application/octet-stream")
+            self.write("activity-files", f"{stem}.bin", content, "application/octet-stream", final=final)
             return
         with archive:
             members = [m for m in archive.infolist() if not m.is_dir()]
@@ -292,7 +324,7 @@ class Exporter:
                 extension = re.sub(r"[^a-z0-9]", "", Path(member.filename).suffix.lower()) or "bin"
                 suffix = f"_{index + 1}" if len(members) > 1 else ""
                 self.write("activity-files", f"{stem}{suffix}.{extension}",
-                           archive.read(member), "application/octet-stream")
+                           archive.read(member), "application/octet-stream", final=final)
 
     def export_snapshots(self) -> None:
         values = {
@@ -328,11 +360,11 @@ class Exporter:
         # HTTP errors explain themselves; anything else (a KeyError, bad JSON) is worth its traceback.
         log.debug("%s %s failed", name, what, exc_info=error)
 
-    def write_json(self, folder: str, filename: str, value: Any) -> None:
+    def write_json(self, folder: str, filename: str, value: Any, final: bool = False) -> None:
         data = (json.dumps(value, indent=2, ensure_ascii=False) + "\n").encode()
-        self.write(folder, filename, data, "application/json")
+        self.write(folder, filename, data, "application/json", final=final)
 
-    def write(self, folder: str, filename: str, data: bytes, content_type: str) -> None:
+    def write(self, folder: str, filename: str, data: bytes, content_type: str, final: bool = False) -> None:
         assert folder in folders(), f"unknown folder {folder!r}"
         assert filename and "/" not in filename and not filename.startswith("."), f"bad filename {filename!r}"
         assert isinstance(data, bytes), type(data)
@@ -340,7 +372,7 @@ class Exporter:
         self.files_written += 1
         for sink in self.sinks:
             try:
-                status = sink.put(folder, filename, data, content_type)
+                status = sink.put(folder, filename, data, content_type, final=final)
             except Exception as e:
                 raise SinkError(f"{sink}: {folder}/{filename}: {e}") from e
             self.counts[status] += 1
@@ -352,6 +384,17 @@ def _summary_has_data(item: Any) -> bool:
         return False
     flags = [item[key] for key in ("includesWellnessData", "includesActivityData") if key in item]
     return any(flags) if flags else True
+
+
+def _parse_utc(value: Any) -> datetime | None:
+    """A GMT timestamp as Garmin writes it ("2026-12-13T14:05:33.0"), or epoch milliseconds."""
+    if isinstance(value, (int, float)) and not isinstance(value, bool):
+        return datetime.fromtimestamp(value / 1000, timezone.utc)
+    try:
+        # Seconds precision: Python 3.10 rejects fractions that aren't 3 or 6 digits.
+        return datetime.fromisoformat(str(value)[:19]).replace(tzinfo=timezone.utc)
+    except ValueError:
+        return None
 
 
 def _parse_day(value: Any) -> date | None:

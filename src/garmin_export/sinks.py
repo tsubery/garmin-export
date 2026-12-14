@@ -23,7 +23,9 @@ SETUP_REQUEST_NAME = "Garmin export"
 GRANT_OPERATIONS = ["create", "update"]
 MAX_SETUP_REQUEST_CHARS = 6000
 # replaceRecord answers in openapi.json.
-EXPECTED_STATUSES = {"created", "replaced", "unchanged"}
+EXPECTED_STATUSES = {"created", "replaced", "unchanged", "finalized"}
+# Our status for a final document that already holds different content.
+KEPT_SEALED = "kept-sealed"
 
 
 class LocalSink:
@@ -33,7 +35,7 @@ class LocalSink:
     def __str__(self) -> str:
         return f"local:{self.root}"
 
-    def put(self, folder: str, filename: str, data: bytes, content_type: str) -> str:
+    def put(self, folder: str, filename: str, data: bytes, content_type: str, final: bool = False) -> str:
         path = self.root / folder / filename
         assert path.resolve().is_relative_to(self.root.resolve()), f"{path} escapes {self.root}"
         if path.is_file() and path.read_bytes() == data:
@@ -90,10 +92,12 @@ class HomefolderSink:
     def __str__(self) -> str:
         return f"homefolder:{self.origin}/{self.prefix}"
 
-    def put(self, folder: str, filename: str, data: bytes, content_type: str) -> str:
+    def put(self, folder: str, filename: str, data: bytes, content_type: str, final: bool = False) -> str:
         topic = topic_for(self.prefix, folder)
         url = f"{self.origin}/v1/documents/{_quote_topic(topic)}/{quote(filename, safe='')}"
         headers = {"Content-Type": content_type, "Source-Id": SOURCE_ID}
+        if final:
+            headers["Final"] = "true"
         body = data
         if len(data) > GZIP_THRESHOLD_BYTES:
             body = gzip.compress(data)
@@ -102,13 +106,15 @@ class HomefolderSink:
             resp = request("PUT", url, headers=headers, auth=f"Bearer {self._token}", data=body,
                            timeout=self.timeout)
         except HttpError as e:
+            if e.status == 409:
+                # Records topics without content dedup conflict only on a final document: Garmin
+                # revised a day after it was sealed. The sealed version stays; the summary counts it.
+                log.debug("%s/%s is final with other content; kept it", topic, filename)
+                return KEPT_SEALED
             problem = {
                 401: "The Homefolder token was rejected",
                 403: f"The Homefolder token may not write '{topic}'",
                 404: f"Homefolder has no topic '{topic}'",
-                # Without preconditions, a replace conflicts only outside a records topic.
-                409: f"Homefolder topic '{topic}' refused a record replace ({e.body[:200]}); "
-                     f"garmin-export needs records topics",
             }.get(e.status)
             if problem is None:
                 raise
