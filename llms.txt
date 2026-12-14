@@ -1,8 +1,8 @@
 # garmin-export
 
-> Command-line tool that exports a person's Garmin Connect data through Garmin's Personal API into plain files: one JSON file per dataset per day, one file per activity, and original FIT files. It writes to a local directory and/or a Homefolder tenant (https://homefolder.ai/llms.txt). Python 3.10+, standard library only, no runtime dependencies.
+> Command-line tool that exports a person's Garmin Connect data through Garmin's Personal API into plain files: one JSON file per dataset per day, one file per activity, and original FIT files. It writes to a local directory and/or a Homefolder tenant (https://homefolder.ai/llms.txt); the daily workflow can copy the directory to an S3-compatible bucket. Python 3.10+, standard library only, no runtime dependencies.
 
-Two modes. `archive DIR` exports the whole history once and afterwards fetches only what the directory lacks plus the most recent days. `sync` is stateless: it fetches the last N days (default 7) on every run and relies on the destination to absorb identical rewrites. It is meant for cron and the daily GitHub Actions workflow.
+Two modes. `archive DIR` exports the whole history once and afterwards fetches only what the directory lacks plus the most recent days. `sync` is stateless: it fetches the last `--recent-days` (default 7) on every run and relies on the destination to absorb identical rewrites. It is meant for cron and the daily GitHub Actions workflow.
 
 ## Code map
 
@@ -16,7 +16,7 @@ Two modes. `archive DIR` exports the whole history once and afterwards fetches o
 - [src/garmin_export/progress.py](src/garmin_export/progress.py): stderr progress lines and `ProgressLogHandler`, which keeps log records off the progress line.
 - [docs/garmin-personal-openapi.json](docs/garmin-personal-openapi.json): Garmin's Personal API spec, extracted from their Swagger page. It is the source of truth for paths, parameters and range limits.
 - [tests/test_end_to_end.py](tests/test_end_to_end.py): runs `main()` against one local HTTP server that fakes both Garmin and Homefolder. Most behaviour is tested here.
-- [.github/workflows/sync.yml](.github/workflows/sync.yml): the daily sync for forks. [.github/workflows/ci.yml](.github/workflows/ci.yml): tests and lint.
+- [.github/workflows/sync.yml](.github/workflows/sync.yml): the daily sync for forks. S3 is not a sink in the code: the workflow syncs to a local folder and uploads it with `aws s3 sync` (never `--delete`, since the runner holds only the recent days). [.github/workflows/ci.yml](.github/workflows/ci.yml): tests and lint.
 
 ## How a run flows
 
@@ -34,6 +34,7 @@ Two modes. `archive DIR` exports the whole history once and afterwards fetches o
 - Assertions guard programming invariants: window sizes, dates inside windows, file names, paths staying inside the archive, and one request at a time. A failing assertion means a bug, not bad data. Bad or surprising API data is logged as a warning instead.
 - Garmin requests are sequential. The progress display asserts this.
 - Credentials travel only in the `Authorization` header, added as unredirected so downloads that redirect don't leak them. URLs carry no secrets, which is why they may be logged. Never log the API key, the JWT or the Homefolder token. A test checks the debug log for them.
+- Activity ids and titles are personal: an id opens the activity if it is shared, and Actions logs of public repositories are public. Below debug level they appear only with `Exporter.verbose` (`-v`, the default when stderr is a terminal). Warnings about activity requests show `HTTP <status>` instead of the URL, and HTTP retry warnings show only the host.
 - Homefolder topics are created when the owner approves the link from `setup_link()`: exact `create`+`update` grants make records topics. The exporter never configures topics itself. A 401/403/404/409 from Homefolder exits with that link.
 
 ## Adding a dataset
@@ -48,7 +49,7 @@ Two modes. `archive DIR` exports the whole history once and afterwards fetches o
 ## Debugging
 
 - `--log-file run.log` writes a debug log: every request with status, size and duration, retries, archive coverage updates, and tracebacks for unexpected errors. Ask the user for this file first.
-- `-v` shows the same debug messages on stderr. `--no-progress` turns off progress lines, for example when reading logs in a pipe that should hold only log records.
+- `--debug` shows the same debug messages on stderr. `--no-progress` turns off progress lines, for example when reading logs in a pipe that should hold only log records.
 - Progress line marks: `●` the request succeeded, or returned 404, which means no data. `x` the request failed, and a WARNING with the URL and response follows. "no data" means nothing to write for that window.
 - Exit code 1 lists the incomplete datasets. Features an account lacks (menstrual cycle, nutrition) fail with 403 every run; users skip them with `-x`.
 - Dates are local: `TZ` decides what "today" is. It must be an IANA name such as `America/Chicago`, the default in `sync.yml`; `check_timezone()` warns about other values, which the C library silently treats as UTC.

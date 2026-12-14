@@ -5,12 +5,36 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "garmin-export"
 version = "0.1.0"
-description = "Export your Garmin Connect data (Personal API) to plain files, locally and/or to Homefolder"
+description = "Back up your Garmin Connect data (FIT files, sleep, HRV, health) via Garmin's official Personal API, no password login"
 readme = "README.md"
 license = "MIT"
 license-files = ["LICENSE"]
 requires-python = ">=3.10"
 dependencies = []
+keywords = [
+    "garmin",
+    "garmin-connect",
+    "garmin-personal-api",
+    "garmin-export",
+    "fit",
+    "backup",
+    "data-export",
+    "data-portability",
+    "quantified-self",
+    "health-data",
+]
+classifiers = [
+    "Environment :: Console",
+    "Intended Audience :: End Users/Desktop",
+    "Programming Language :: Python :: 3",
+    "Topic :: System :: Archiving :: Backup",
+    "Topic :: Utilities",
+]
+
+[project.urls]
+Homepage = "https://github.com/tsubery/garmin-export"
+Issues = "https://github.com/tsubery/garmin-export/issues"
+"Garmin Personal API" = "https://developer.garmin.com/gc-developer-program/personal/"
 
 [project.scripts]
 garmin-export = "garmin_export.cli:main"

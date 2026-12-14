@@ -216,7 +216,7 @@ class SyncTest(CliTestCase):
         self.assertEqual(len(self.requested("/stats/steps/")), 2)
 
     def test_unsupported_dataset_stops_after_a_few_requests(self):
-        code = self.sync(date(2026, 3, 31), "--days", "60", datasets="menstrual-cycle,steps")
+        code = self.sync(date(2026, 3, 31), "--recent-days", "60", datasets="menstrual-cycle,steps")
         self.assertEqual(code, 1)
         self.assertEqual(len(self.requested("/periodichealth-service/")), 5)
         self.assertEqual(len(self.files("steps")), 60)
@@ -257,20 +257,36 @@ class SyncTest(CliTestCase):
 
     def test_progress_shows_a_line_per_unit_of_work_and_a_mark_per_request(self):
         self.server.broken_hr_days = {"2026-03-01"}
-        self.sync(date(2026, 3, 3), "--days", "3", datasets="steps,heart-rate,activities")
+        self.sync(date(2026, 3, 3), "--recent-days", "3", datasets="steps,heart-rate,activities")
         lines = [line[9:] for line in self.stderr.splitlines()]
         for expected in ["steps 2026-03-01 .. 2026-03-03 ● 3 file(s)",
                          "heart-rate 2026-03-01 x failed",
                          f"heart-rate {ACTIVITY_DAY} ● no data",
                          "heart-rate 2026-03-03 ● 1 file(s)",
                          "activity search 2026-03-01 .. 2026-03-03 ● 1 found",
-                         f"activity {ACTIVITY_DAY} 42 Morning Run ● 1 file(s)"]:
+                         f"activity {ACTIVITY_DAY} ● 1 file(s)"]:
             self.assertIn(expected, lines)
         self.assertRegex(self.stderr, r"(?m)^\d\d:\d\d:\d\d steps ")
 
+    def test_activity_ids_and_titles_only_when_verbose(self):
+        # stderr is not a terminal here, which makes quiet the default, as in CI.
+        self.server.download_broken = True
+        for flags, shown in [((), False), (("-v",), True), (("-v", "--debug"), True)]:
+            self.sync(date(2026, 3, 3), "--recent-days", "3", *flags, datasets="activities,activity-files")
+            self.assertEqual("Morning Run" in self.stderr, shown, flags)
+            self.assertEqual("/42" in self.stderr or " 42 " in self.stderr, shown, flags)
+            self.assertIn(f"activity-files {ACTIVITY_DAY}", self.stderr)
+
+    def test_verbose_by_default_on_a_terminal_unless_quiet(self):
+        for flags, shown in [((), True), (("-q",), False)]:
+            with mock.patch("garmin_export.cli.is_terminal", return_value=True):
+                self.sync(date(2026, 3, 3), "--recent-days", "3", *flags, datasets="activities")
+            self.assertEqual(f"activity {ACTIVITY_DAY} 42 Morning Run" in self.stderr, shown, flags)
+
     def test_no_progress_and_debug_log_file(self):
         log_file = self.out / "debug.log"
-        self.sync(date(2026, 3, 3), "--days", "1", "--no-progress", "--log-file", str(log_file), datasets="steps")
+        self.sync(date(2026, 3, 3), "--recent-days", "1", "--no-progress", "--log-file", str(log_file),
+                  datasets="steps")
         self.assertNotIn("●", self.stderr)
         self.assertNotIn("DEBUG", self.stderr)
         log = log_file.read_text()
@@ -285,11 +301,11 @@ class SyncTest(CliTestCase):
             self.skipTest("no timezone database")
         for tz, warned in [("America/Chicago", False), ("CST", True)]:
             with mock.patch.dict(os.environ, {"TZ": tz}):
-                self.sync(date(2026, 3, 3), "--days", "1", datasets="steps")
+                self.sync(date(2026, 3, 3), "--recent-days", "1", datasets="steps")
             self.assertEqual("not an IANA time zone name" in self.stderr, warned, tz)
 
     def test_everything_by_default(self):
-        code = self.cli(date(2026, 3, 2), "sync", "--out", str(self.out), "--days", "2")
+        code = self.cli(date(2026, 3, 2), "sync", "--out", str(self.out), "--recent-days", "2")
         self.assertEqual(code, 1)  # only the menstrual endpoints fail on this fake
         for fragment in ("/usersummary-service/usersummary/daily", "/weight-service/weight/range/",
                          "/nutrition-service/", "/hrv-service/hrv/2026-03-01", "/activity/42/workouts"):

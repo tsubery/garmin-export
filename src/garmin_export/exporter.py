@@ -42,6 +42,7 @@ from .datasets import (
     split_by_day,
 )
 from .garmin import GarminClient
+from .http import HttpError
 from .progress import NullProgress, Progress
 
 log = logging.getLogger(__name__)
@@ -70,13 +71,16 @@ class Sink(Protocol):
 
 class Exporter:
     def __init__(self, client: GarminClient, sinks: list[Sink], *, today: date, archive: Archive | None = None,
-                 progress: NullProgress | None = None):
+                 progress: NullProgress | None = None, verbose: bool = False):
         assert sinks, "at least one sink"
         self.client = client
         self.sinks = sinks
         self.today = today
         self.archive = archive
         self.progress = progress or NullProgress()
+        # Activity ids and titles are personal (an id opens the activity if it is public), and
+        # CI logs of public repositories are public, so they are shown only when asked for.
+        self.verbose = verbose
         # Write statuses summed over sinks ("created", "replaced", "unchanged", ...).
         self.counts: Counter[str] = Counter()
         # Files exported, each counted once however many sinks received it.
@@ -213,8 +217,10 @@ class Exporter:
                     if not todo:
                         log.debug("activity %s: cached", stem)
                         continue
-                    name = str(summary.get("activityName") or "")[:40]
-                    self.progress.begin(f"activity {day or 'undated'} {activity_id} {name}".rstrip())
+                    label = f"{day or 'undated'}"
+                    if self.verbose:
+                        label = f"{label} {activity_id} {str(summary.get('activityName') or '')[:40]}".rstrip()
+                    self.progress.begin(f"activity {label}")
                     before = self.files_written
                     for kind in todo:
                         try:
@@ -222,7 +228,7 @@ class Exporter:
                         except (SinkError, AssertionError):
                             raise
                         except Exception as e:
-                            self._request_failed(kind, str(activity_id), e)
+                            self._request_failed(kind, label, e, personal=True)
                             window_ok = False
                             failed += 1
                             consecutive += 1
@@ -312,9 +318,13 @@ class Exporter:
         if failed:
             raise DatasetError(f"failed: {', '.join(failed)}")
 
-    def _request_failed(self, name: str, what: str, error: Exception) -> None:
+    def _request_failed(self, name: str, what: str, error: Exception, personal: bool = False) -> None:
         self.request_failures += 1
-        log.warning("%s %s: %s", name, what, error)
+        shown: object = error
+        if personal and not self.verbose and isinstance(error, HttpError):
+            # Its message holds the URL, which names the activity.
+            shown = f"HTTP {error.status}"
+        log.warning("%s %s: %s", name, what, shown)
         # HTTP errors explain themselves; anything else (a KeyError, bad JSON) is worth its traceback.
         log.debug("%s %s failed", name, what, exc_info=error)
 

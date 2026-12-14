@@ -10,6 +10,7 @@ import urllib.request
 from dataclasses import dataclass
 from email.message import Message
 from typing import Any
+from urllib.parse import urlsplit
 
 from . import __version__
 
@@ -80,7 +81,9 @@ def request(
                 raise
             delay = 2**attempt
             reason = str(e)
-        log.warning("%s %s failed (%s); retrying in %ss", method, url, reason, delay)
+        # Host only: activity URLs carry activity ids (see Exporter.verbose).
+        log.warning("%s to %s failed (%s); retrying in %ss", method, urlsplit(url).netloc, reason, delay)
+        log.debug("retrying %s %s", method, url)
         time.sleep(delay)
     raise AssertionError("unreachable")
 

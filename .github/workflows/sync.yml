@@ -1,15 +1,23 @@
-# Daily stateless sync of the last 7 days from Garmin to Homefolder.
+# Daily stateless sync of the last 7 days from Garmin to Homefolder and/or an S3-compatible bucket.
 #
-# Does nothing until the HOMEFOLDER_ORIGIN secret is set, so it stays quiet in forks that don't use it.
-# The origin is a secret rather than a variable so logs mask it: it names your Homefolder account.
+# Does nothing until a destination secret is set, so it stays quiet in forks that don't use it.
+# Anything that names your account (Homefolder origin, bucket, R2 account endpoint) is a secret
+# rather than a variable, so logs mask it.
 # To enable it in your fork (Settings -> Secrets and variables -> Actions):
 #   secrets:   GARMIN_PERSONAL_API_KEY  from https://connect.garmin.com/app/settings/personalApiToken
-#              HOMEFOLDER_TOKEN         approve one with the link under "Homefolder setup" in README.md
+#     Homefolder:
 #              HOMEFOLDER_ORIGIN        e.g. https://you.homefolder.ai
+#              HOMEFOLDER_TOKEN         approve one with the link under "Homefolder" in README.md
+#     S3-compatible bucket:
+#              S3_DESTINATION           s3://bucket/optional/prefix
+#              AWS_ACCESS_KEY_ID        a key allowed to list the bucket and put objects
+#              AWS_SECRET_ACCESS_KEY
+#              S3_ENDPOINT_URL          optional, for R2, B2, MinIO, Wasabi...; omit for AWS
 #   variables: TZ                       optional, IANA timezone name, e.g. Europe/Berlin (default America/Chicago)
 #              GARMIN_EXCLUDE           optional, datasets your account doesn't use, e.g.
 #                                       menstrual-cycle,menstrual-day; otherwise every run reports them failed
 #              HOMEFOLDER_PREFIX        optional, parent topic (default fitness)
+#              S3_REGION                optional, bucket region (default us-east-1; R2 uses auto)
 # Forks need Actions enabled once (Actions tab). GitHub pauses scheduled workflows after 60 days
 # without commits to a public repository; re-enable it from the Actions tab when that happens.
 # The Garmin key expires after at most a year: replace the secret when it does.
@@ -20,8 +28,8 @@ on:
     - cron: "23 7 * * *"
   workflow_dispatch:
     inputs:
-      days:
-        description: Days to sync, ending today
+      recent_days:
+        description: Days to sync, including today
         default: "7"
 
 concurrency:
@@ -35,26 +43,61 @@ jobs:
   sync:
     runs-on: ubuntu-latest
     timeout-minutes: 30
-    # A job-level `if:` can't read secrets, so the steps check this instead.
+    # A job-level `if:` can't read secrets, so the steps check these instead.
     env:
-      HOMEFOLDER_ORIGIN: ${{ secrets.HOMEFOLDER_ORIGIN }}
+      S3_DESTINATION: ${{ secrets.S3_DESTINATION }}
+      ENABLED: ${{ secrets.HOMEFOLDER_ORIGIN != '' || secrets.S3_DESTINATION != '' }}
+      OUT: garmin-data
     steps:
       - name: Not configured
-        if: env.HOMEFOLDER_ORIGIN == ''
-        run: echo "::notice::Sync is off until the HOMEFOLDER_ORIGIN secret is set (see README.md)."
+        if: env.ENABLED != 'true'
+        run: echo "::notice::Sync is off until the HOMEFOLDER_ORIGIN or S3_DESTINATION secret is set (see README.md)."
       - uses: actions/checkout@v5
-        if: env.HOMEFOLDER_ORIGIN != ''
+        if: env.ENABLED == 'true'
       - uses: actions/setup-python@v6
-        if: env.HOMEFOLDER_ORIGIN != ''
+        if: env.ENABLED == 'true'
         with:
           python-version: "3.12"
       - name: Sync
-        if: env.HOMEFOLDER_ORIGIN != ''
+        if: env.ENABLED == 'true'
         env:
           GARMIN_PERSONAL_API_KEY: ${{ secrets.GARMIN_PERSONAL_API_KEY }}
+          HOMEFOLDER_ORIGIN: ${{ secrets.HOMEFOLDER_ORIGIN }}
           HOMEFOLDER_TOKEN: ${{ secrets.HOMEFOLDER_TOKEN }}
           HOMEFOLDER_PREFIX: ${{ vars.HOMEFOLDER_PREFIX || 'fitness' }}
           TZ: ${{ vars.TZ || 'America/Chicago' }}
-          DAYS: ${{ inputs.days || '7' }}
+          RECENT_DAYS: ${{ inputs.recent_days || '7' }}
           EXCLUDE: ${{ vars.GARMIN_EXCLUDE }}
-        run: PYTHONPATH=src python -m garmin_export sync --days "$DAYS" --exclude "$EXCLUDE"
+        run: |
+          args=(--recent-days "$RECENT_DAYS" --exclude "$EXCLUDE")
+          if [ -n "$S3_DESTINATION" ]; then
+            args+=(--out "$OUT")
+          fi
+          PYTHONPATH=src python -m garmin_export sync "${args[@]}"
+      # Also after a partial failure, so whatever was fetched still reaches the bucket.
+      - name: Upload to bucket
+        if: ${{ !cancelled() && env.S3_DESTINATION != '' }}
+        env:
+          AWS_ACCESS_KEY_ID: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          AWS_DEFAULT_REGION: ${{ vars.S3_REGION || 'us-east-1' }}
+          S3_ENDPOINT_URL: ${{ secrets.S3_ENDPOINT_URL }}
+          # AWS CLI 2.23+ adds checksums by default that some S3-compatible services reject.
+          AWS_REQUEST_CHECKSUM_CALCULATION: when_required
+          AWS_RESPONSE_CHECKSUM_VALIDATION: when_required
+        # Never --delete: the runner holds only the last few days, the bucket holds the history.
+        run: |
+          case "$S3_DESTINATION" in
+            s3://?*) ;;
+            *) echo "::error::S3_DESTINATION must look like s3://bucket/prefix"; exit 1 ;;
+          esac
+          if [ ! -d "$OUT" ]; then
+            echo "::warning::Nothing to upload: the sync wrote no files."
+            exit 0
+          fi
+          args=(--only-show-errors)
+          if [ -n "$S3_ENDPOINT_URL" ]; then
+            args+=(--endpoint-url "$S3_ENDPOINT_URL")
+          fi
+          aws s3 sync "$OUT" "$S3_DESTINATION" "${args[@]}"
+          echo "Uploaded $(find "$OUT" -type f | wc -l) file(s)."

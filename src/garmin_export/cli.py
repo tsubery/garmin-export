@@ -21,7 +21,7 @@ from .archive import Archive
 from .datasets import DATASETS, EXTRA_SELECTIONS, folders
 from .exporter import Exporter, SinkError
 from .garmin import DEFAULT_BASE_URL, GarminClient
-from .progress import NullProgress, Progress, ProgressLogHandler
+from .progress import NullProgress, Progress, ProgressLogHandler, is_terminal
 from .sinks import DEFAULT_HOMEFOLDER_BASE, HomefolderSink, LocalSink, setup_link
 
 log = logging.getLogger("garmin_export")
@@ -45,9 +45,11 @@ def configure_output(args: argparse.Namespace) -> NullProgress:
     on every call, so calling main() repeatedly (as the tests do) doesn't stack them.
     """
     exporting = args.command in ("archive", "sync")
+    if getattr(args, "verbose", None) is None:
+        args.verbose = is_terminal(sys.stderr)
     progress = Progress(sys.stderr) if exporting and not args.no_progress else NullProgress()
     console = ProgressLogHandler(progress, sys.stderr)
-    console.setLevel(logging.DEBUG if getattr(args, "verbose", False) else logging.INFO)
+    console.setLevel(logging.DEBUG if getattr(args, "debug", False) else logging.INFO)
     console.setFormatter(logging.Formatter("%(asctime)s %(levelname)s %(message)s", "%H:%M:%S"))
     handlers: list[logging.Handler] = [console]
     log_file = getattr(args, "log_file", None)
@@ -89,7 +91,8 @@ def run(args: argparse.Namespace, progress: NullProgress) -> int:
     if args.command == "archive":
         archive = Archive(args.dir.expanduser(), today=today, recent_days=args.recent_days)
         sinks = [LocalSink(archive.root)]
-        exporter = Exporter(client, sinks, today=today, archive=archive, progress=progress)
+        exporter = Exporter(client, sinks, today=today, archive=archive, progress=progress,
+                            verbose=args.verbose)
         start = args.since or archive.history_start
         if start is None:
             log.info("Looking for the start of your Garmin history (once; pass --since to skip)")
@@ -103,9 +106,9 @@ def run(args: argparse.Namespace, progress: NullProgress) -> int:
         end = today
     else:
         sinks = build_sync_sinks(args, selection)
-        exporter = Exporter(client, sinks, today=today, progress=progress)
+        exporter = Exporter(client, sinks, today=today, progress=progress, verbose=args.verbose)
         end = args.until or today
-        start = args.since or end - timedelta(days=args.days - 1)
+        start = args.since or end - timedelta(days=args.recent_days - 1)
         if start > end:
             raise SystemExit("--since is after --until")
 
@@ -154,7 +157,14 @@ def parse_args(argv: list[str] | None) -> argparse.Namespace:
                        default=os.environ.get("GARMIN_PERSONAL_API_BASE_URL", DEFAULT_BASE_URL),
                        help="use https://personal.connectapi.garmin.cn for Garmin China accounts")
     out = common.add_argument_group("output")
-    out.add_argument("-v", "--verbose", action="store_true", help="debug logging on stderr")
+    detail = out.add_mutually_exclusive_group()
+    detail.add_argument("-v", "--verbose", action="store_const", const=True, default=None,
+                        help="name each activity (id and title) in progress lines and warnings; "
+                             "the default when stderr is a terminal")
+    detail.add_argument("-q", "--quiet", dest="verbose", action="store_const", const=False,
+                        help="identify activities by date only; the default otherwise, so logs "
+                             "in CI (public in public repositories) don't list your activities")
+    out.add_argument("--debug", action="store_true", help="debug logging on stderr")
     out.add_argument("--no-progress", action="store_true",
                      help="no progress lines, only log messages")
     out.add_argument("--log-file", type=Path,
@@ -178,7 +188,8 @@ def parse_args(argv: list[str] | None) -> argparse.Namespace:
     archive.add_argument("--since", type=parse_date,
                          help="start here instead of the discovered start of your history")
     archive.add_argument("--recent-days", type=non_negative_int, default=7,
-                         help="days before today that are re-fetched on every run (default: 7)")
+                         help="re-fetch the last N days, including today, on every run, because Garmin "
+                              "keeps updating them (default: 7)")
 
     sync = commands.add_parser(
         "sync", parents=[common, homefolder],
@@ -187,8 +198,9 @@ def parse_args(argv: list[str] | None) -> argparse.Namespace:
                     "keeping no state. Destinations must tolerate rewrites of identical files: "
                     "Homefolder and a local directory both do.",
     )
-    sync.add_argument("--days", type=positive_int, default=7, help="days to sync, ending today (default: 7)")
-    sync.add_argument("--since", type=parse_date, help="first day to sync instead of --days (backfill)")
+    sync.add_argument("--recent-days", type=positive_int, default=7,
+                      help="sync the last N days, including today (default: 7)")
+    sync.add_argument("--since", type=parse_date, help="first day to sync instead of --recent-days (backfill)")
     sync.add_argument("--until", type=parse_date, help="last day to sync (default: today)")
     dest = sync.add_argument_group("destinations (at least one)")
     dest.add_argument("-o", "--out", type=Path, help="local directory")
