@@ -25,7 +25,8 @@ name: Sync
 
 on:
   schedule:
-    - cron: "23 7 * * *"
+    - cron: "15 1,13 * * *"
+      timezone: America/Chicago
   workflow_dispatch:
     inputs:
       recent_days:
