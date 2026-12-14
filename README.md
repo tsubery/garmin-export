@@ -184,6 +184,10 @@ fork:
    - `GARMIN_EXCLUDE`: Datasets your account doesn't use, so runs don't report them as failed.
    - `HOMEFOLDER_PREFIX`: A parent topic/folder. Default is `fitness`.
    - `S3_REGION`: The bucket's region. Default: `us-east-1`; R2 uses `auto`.
+   - `DEBUG_CI`: `true` for detailed logs (`--verbose --debug`) when something goes wrong.
+     Otherwise the log shows only a dot per request, warnings and totals, since logs of a public
+     repository are public too. Detailed logs name days and activities, so delete the variable
+     when you're done.
 
 Manual "Run workflow" in the Actions tab syncs right away and accepts a number of days as input.
 Each run uploads the previous 7 (or manual input) days again (typically a few hundred small files),
@@ -235,12 +239,13 @@ both modes, e.g. `-x menstrual-cycle,menstrual-day`.
   don't use from failing every run, skip them with `-x`.
 - **Destinations:** Failing to write (disk, Homefolder) stops the run with exit code 2, since
   carrying on would lose data silently.
-- **Output:** One progress line per unit of work on stderr, with a dot per request. In a terminal,
-  activities are shown with their id and title. Elsewhere (cron, CI) they are shown by date only,
-  because Actions logs of a public repository are public and an activity id opens the activity
-  if it is shared. `-v` shows ids and titles anyway, `-q` hides them in a terminal. `--debug`
-  adds every request to stderr, and `--log-file FILE` writes that debug log to a file;
-  both include activity URLs. `--no-progress` leaves only log messages.
+- **Output:** In a terminal: One progress line per dataset, day and activity on stderr (activities
+  with their id and title), with a dot per request. Elsewhere (cron, CI): Only a dot per request,
+  plus warnings and the totals, with no days, ids or titles. Which days have data says something
+  about you, and Actions logs of a public repository are public. `-v` gives the detailed lines
+  anyway, `-q` gives the dots in a terminal. `--debug` adds every request to stderr, and
+  `--log-file FILE` writes that debug log to a file; both include days and activity URLs.
+  `--no-progress` leaves only log messages.
 
 `docs/garmin-personal-openapi.json` is the API spec, extracted from Garmin's Swagger page.
 

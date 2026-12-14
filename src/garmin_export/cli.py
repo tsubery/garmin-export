@@ -47,7 +47,9 @@ def configure_output(args: argparse.Namespace) -> NullProgress:
     exporting = args.command in ("archive", "sync")
     if getattr(args, "verbose", None) is None:
         args.verbose = is_terminal(sys.stderr)
-    progress = Progress(sys.stderr) if exporting and not args.no_progress else NullProgress()
+    progress = NullProgress()
+    if exporting and not args.no_progress:
+        progress = Progress(sys.stderr, labels=args.verbose)
     console = ProgressLogHandler(progress, sys.stderr)
     console.setLevel(logging.DEBUG if getattr(args, "debug", False) else logging.INFO)
     console.setFormatter(logging.Formatter("%(asctime)s %(levelname)s %(message)s", "%H:%M:%S"))
@@ -114,7 +116,10 @@ def run(args: argparse.Namespace, progress: NullProgress) -> int:
         if start > end:
             raise SystemExit("--since is after --until")
 
-    log.info("Exporting %s .. %s to %s", start, end, ", ".join(map(str, sinks)))
+    if args.verbose:
+        log.info("Exporting %s .. %s to %s", start, end, ", ".join(map(str, sinks)))
+    else:
+        log.info("Exporting %s .. %s", start, end)
     log.debug("Selection: %s", ", ".join(sorted(selection)))
     try:
         failures = exporter.run(selection, start, end)
@@ -161,11 +166,12 @@ def parse_args(argv: list[str] | None) -> argparse.Namespace:
     out = common.add_argument_group("output")
     detail = out.add_mutually_exclusive_group()
     detail.add_argument("-v", "--verbose", action="store_const", const=True, default=None,
-                        help="name each activity (id and title) in progress lines and warnings; "
+                        help="a progress line per dataset, day and activity (with its id and title); "
                              "the default when stderr is a terminal")
     detail.add_argument("-q", "--quiet", dest="verbose", action="store_const", const=False,
-                        help="identify activities by date only; the default otherwise, so logs "
-                             "in CI (public in public repositories) don't list your activities")
+                        help="progress as bare dots, and warnings that name no day or activity; "
+                             "the default otherwise, so CI logs (public in public repositories) "
+                             "don't reveal which days have data")
     out.add_argument("--debug", action="store_true", help="debug logging on stderr")
     out.add_argument("--no-progress", action="store_true",
                      help="no progress lines, only log messages")

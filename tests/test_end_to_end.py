@@ -316,25 +316,34 @@ class SyncTest(CliTestCase):
 
     def test_progress_shows_a_line_per_unit_of_work_and_a_mark_per_request(self):
         self.server.broken_hr_days = {"2026-03-01"}
-        self.sync(date(2026, 3, 3), "--recent-days", "3", datasets="steps,heart-rate,activities")
+        self.sync(date(2026, 3, 3), "--recent-days", "3", "-v", datasets="steps,heart-rate,activities")
         lines = [line[9:] for line in self.stderr.splitlines()]
         for expected in ["steps 2026-03-01 .. 2026-03-03 ● 3 file(s)",
                          "heart-rate 2026-03-01 x failed",
                          f"heart-rate {ACTIVITY_DAY} ● no data",
                          "heart-rate 2026-03-03 ● 1 file(s)",
                          "activity search 2026-03-01 .. 2026-03-03 ● 1 found",
-                         f"activity {ACTIVITY_DAY} ● 1 file(s)"]:
+                         f"activity {ACTIVITY_DAY} 42 Morning Run ● 1 file(s)"]:
             self.assertIn(expected, lines)
         self.assertRegex(self.stderr, r"(?m)^\d\d:\d\d:\d\d steps ")
 
-    def test_activity_ids_and_titles_only_when_verbose(self):
+    def test_days_activity_ids_and_titles_only_when_verbose(self):
         # stderr is not a terminal here, which makes quiet the default, as in CI.
         self.server.download_broken = True
-        for flags, shown in [((), False), (("-v",), True), (("-v", "--debug"), True)]:
-            self.sync(date(2026, 3, 3), "--recent-days", "3", *flags, datasets="activities,activity-files")
+        self.server.broken_hr_days = {"2026-03-01"}
+        for flags, shown in [((), False), (("--no-progress",), False), (("-v",), True),
+                             (("-v", "--debug"), True)]:
+            self.sync(date(2026, 3, 3), "--recent-days", "3", *flags,
+                      datasets="steps,heart-rate,activities,activity-files")
             self.assertEqual("Morning Run" in self.stderr, shown, flags)
             self.assertEqual("/42" in self.stderr or " 42 " in self.stderr, shown, flags)
-            self.assertIn(f"activity-files {ACTIVITY_DAY}", self.stderr)
+            self.assertEqual(ACTIVITY_DAY in self.stderr, shown, flags)
+            self.assertEqual("2026-03-01:" in self.stderr or "2026-03-01 x" in self.stderr, shown, flags)
+            self.assertIn("activity-files: HTTP 400" if not shown else f"activity-files {ACTIVITY_DAY}",
+                          self.stderr)
+        self.sync(date(2026, 3, 3), "--recent-days", "3", datasets="steps,heart-rate")
+        self.assertRegex(self.stderr, r"(?m)^\d\d:\d\d:\d\d [●x]+$")
+        self.assertIn("WARNING heart-rate: HTTP 400", self.stderr)
 
     def test_verbose_by_default_on_a_terminal_unless_quiet(self):
         for flags, shown in [((), True), (("-q",), False)]:

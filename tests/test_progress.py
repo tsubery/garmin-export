@@ -2,12 +2,23 @@ import io
 import logging
 import unittest
 
-from garmin_export.progress import Progress, ProgressLogHandler
+from garmin_export.progress import DOTS_PER_LINE, Progress, ProgressLogHandler
 
 
-def progress(live: bool) -> tuple[Progress, io.StringIO]:
+def progress(live: bool, labels: bool = True) -> tuple[Progress, io.StringIO]:
     stream = io.StringIO()
-    return Progress(stream, live=live, blink_seconds=None, clock=lambda: "12:00:00"), stream
+    return Progress(stream, live=live, labels=labels, blink_seconds=None, clock=lambda: "12:00:00"), stream
+
+
+def log_to(p: Progress, out: io.StringIO) -> logging.Logger:
+    logger = logging.getLogger("test_progress")
+    logger.propagate = False
+    for old in logger.handlers[:]:
+        logger.removeHandler(old)
+    handler = ProgressLogHandler(p, out)
+    handler.setFormatter(logging.Formatter("%(levelname)s %(message)s"))
+    logger.addHandler(handler)
+    return logger
 
 
 def screen(raw: str) -> str:
@@ -74,12 +85,7 @@ class LiveProgressTest(unittest.TestCase):
 
     def test_log_records_get_their_own_line_and_the_progress_line_is_redrawn(self):
         p, out = progress(live=True)
-        logger = logging.getLogger("test_progress")
-        logger.propagate = False
-        handler = ProgressLogHandler(p, out)
-        handler.setFormatter(logging.Formatter("%(levelname)s %(message)s"))
-        logger.addHandler(handler)
-        self.addCleanup(logger.removeHandler, handler)
+        logger = log_to(p, out)
 
         p.begin("activity 2026-12-10 42")
         p.request_started()
@@ -92,6 +98,38 @@ class LiveProgressTest(unittest.TestCase):
         self.assertEqual(screen(out.getvalue()), "12:00:00 activity 2026-12-10 42 ● \n"
                                                  "WARNING retrying\n"
                                                  "12:00:00 activity 2026-12-10 42 ●● 2 file(s)\n")
+
+
+class DotsOnlyTest(unittest.TestCase):
+    def run_requests(self, p: Progress, label: str, *oks: bool) -> None:
+        p.begin(label)
+        for ok in oks:
+            p.request_started()
+            p.request_finished(ok)
+        p.end("1 file(s)")
+
+    def test_labels_and_notes_are_left_out_and_lines_wrap(self):
+        for live in (False, True):
+            p, out = progress(live, labels=False)
+            self.run_requests(p, "steps 2026-12-01 .. 2026-12-07", True, False)
+            self.run_requests(p, "activity 2026-12-10 42 Morning Run", *[True] * DOTS_PER_LINE)
+            p.close()
+            self.assertEqual(screen(out.getvalue()),
+                             "12:00:00 " + "●x" + "●" * (DOTS_PER_LINE - 2) + "\n12:00:00 ●●\n", live)
+
+    def test_log_records_start_a_fresh_line(self):
+        for live in (False, True):
+            p, out = progress(live, labels=False)
+            logger = log_to(p, out)
+            self.run_requests(p, "steps", True)
+            p.request_started()
+            logger.warning("retrying")
+            p.request_finished(ok=True)
+            logger.warning("heart-rate: HTTP 500")
+            self.run_requests(p, "sleep", True)
+            p.close()
+            self.assertEqual(screen(out.getvalue()), "12:00:00 ●\nWARNING retrying\n12:00:00 ●\n"
+                                                     "WARNING heart-rate: HTTP 500\n12:00:00 ●\n", live)
 
 
 class InvariantTest(unittest.TestCase):

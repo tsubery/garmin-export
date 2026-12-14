@@ -180,14 +180,18 @@ def split_by_day(dataset: Dataset, response: Any, start: date, end: date) -> dic
     if undated:
         log.warning("%s: skipped %d item(s) without a recognisable date", dataset.name, undated)
     by_day: dict[date, Any] = {}
+    crowded = 0
     for day, day_items in grouped.items():
         if dataset.multi or len(day_items) > 1:
             if not dataset.multi:
-                log.warning("%s %s: %d items for one day; storing them as a list",
-                            dataset.name, day, len(day_items))
+                crowded += 1
+                log.debug("%s %s: %d items for one day", dataset.name, day, len(day_items))
             by_day[day] = day_items
         else:
             by_day[day] = day_items[0]
+    if crowded:
+        # No days in the warning: CI logs may be public.
+        log.warning("%s: %d day(s) with several items; storing them as lists", dataset.name, crowded)
     return by_day
 
 

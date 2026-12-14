@@ -124,8 +124,10 @@ class HomefolderSink:
             ) from None
         status = (resp.json() or {}).get("status", "ok")
         if status not in EXPECTED_STATUSES:
-            log.warning("Homefolder answered %r for %s/%s; expected one of %s",
-                        status, topic, filename, ", ".join(sorted(EXPECTED_STATUSES)))
+            # The filename names a day or an activity, so only the debug log has it.
+            log.warning("Homefolder answered %r for a file in %s; expected one of %s",
+                        status, topic, ", ".join(sorted(EXPECTED_STATUSES)))
+            log.debug("Homefolder answered %r for %s/%s", status, topic, filename)
         return status
 
 

@@ -94,8 +94,9 @@ class Exporter:
         # Files exported, each counted once however many sinks received it.
         self.files_written = 0
         self.request_failures = 0
-        # Visible progress lines already say what each dataset fetched and wrote.
-        self._summary_level = logging.DEBUG if isinstance(self.progress, Progress) else logging.INFO
+        # Visible progress lines already say what each dataset fetched and wrote; quiet output says neither.
+        summarize = verbose and not isinstance(self.progress, Progress)
+        self._summary_level = logging.INFO if summarize else logging.DEBUG
 
     def run(self, selection: set[str], start: date, end: date) -> list[str]:
         """Exports the selection for start..end; returns the names of jobs that didn't complete."""
@@ -122,7 +123,7 @@ class Exporter:
             except (SinkError, AssertionError):
                 raise
             except Exception as e:
-                log.error("%s: %s", name, e)
+                log.error("%s: %s", name, self._describe(e))
                 log.debug("%s failed", name, exc_info=True)
                 failures.append(name)
             finally:
@@ -257,7 +258,7 @@ class Exporter:
                         except (SinkError, AssertionError):
                             raise
                         except Exception as e:
-                            self._request_failed(kind, label, e, personal=True)
+                            self._request_failed(kind, label, e)
                             window_ok = False
                             failed += 1
                             consecutive += 1
@@ -350,15 +351,20 @@ class Exporter:
         if failed:
             raise DatasetError(f"failed: {', '.join(failed)}")
 
-    def _request_failed(self, name: str, what: str, error: Exception, personal: bool = False) -> None:
+    def _request_failed(self, name: str, what: str, error: Exception) -> None:
         self.request_failures += 1
-        shown: object = error
-        if personal and not self.verbose and isinstance(error, HttpError):
-            # Its message holds the URL, which names the activity.
-            shown = f"HTTP {error.status}"
-        log.warning("%s %s: %s", name, what, shown)
+        if self.verbose:
+            log.warning("%s %s: %s", name, what, error)
+        else:
+            log.warning("%s: %s", name, self._describe(error))
         # HTTP errors explain themselves; anything else (a KeyError, bad JSON) is worth its traceback.
         log.debug("%s %s failed", name, what, exc_info=error)
+
+    def _describe(self, error: Exception) -> str:
+        if self.verbose or isinstance(error, DatasetError):
+            return str(error)
+        # A day, a URL (with an activity id) or a message quoting data could say which days have data.
+        return f"HTTP {error.status}" if isinstance(error, HttpError) else type(error).__name__
 
     def write_json(self, folder: str, filename: str, value: Any, final: bool = False) -> None:
         data = (json.dumps(value, indent=2, ensure_ascii=False) + "\n").encode()

@@ -8,6 +8,12 @@ On a terminal the dot of the request in flight blinks and turns solid when the
 request ends (x when it failed). Anywhere else (CI logs, pipes) dots are written
 only when requests end, with no cursor movement.
 
+Without labels (quiet, the default off a terminal) only the dots are shown,
+DOTS_PER_LINE to a line: which days had data, or how many requests a day took,
+says something about the person, and CI logs of public repositories are public.
+
+    14:02:11 ●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●
+
 Log records share the stream. ProgressLogHandler ends the open line before a
 record and redraws it afterwards, so the two never end up on the same line.
 """
@@ -25,6 +31,7 @@ from typing import TextIO
 log = logging.getLogger(__name__)
 
 BLINK_SECONDS = 0.5
+DOTS_PER_LINE = 60
 
 
 def _clock() -> str:
@@ -46,9 +53,10 @@ class NullProgress:
 
 
 class Progress(NullProgress):
-    def __init__(self, stream: TextIO, *, live: bool | None = None, blink_seconds: float | None = BLINK_SECONDS,
-                 clock: Callable[[], str] = _clock):
+    def __init__(self, stream: TextIO, *, live: bool | None = None, labels: bool = True,
+                 blink_seconds: float | None = BLINK_SECONDS, clock: Callable[[], str] = _clock):
         self.stream = stream
+        self.labels = labels
         self.live = is_terminal(stream) if live is None else live
         self.clock = clock
         self.lock = threading.RLock()
@@ -66,6 +74,12 @@ class Progress(NullProgress):
     def begin(self, label: str) -> None:
         with self.lock:
             assert not self._pending, f"progress line {label!r} began during a request"
+            if not self.labels:
+                if self._header is None:
+                    self._header = f"{self.clock()} "
+                    self._marks = []
+                    self._draw()
+                return
             self._end_line()
             self._header = f"{self.clock()} {label} "
             self._marks = []
@@ -93,11 +107,14 @@ class Progress(NullProgress):
                 self._write("\b" + mark)
             elif not self.live:
                 self._write(mark)
+            if not self.labels and len(self._marks) >= DOTS_PER_LINE:
+                self._end_line()
+                self._header = None
 
     def end(self, note: str = "") -> None:
         with self.lock:
             assert not self._pending, "progress line ended during a request"
-            if self._header is None:
+            if self._header is None or not self.labels:
                 return
             if note:
                 self._write((" " if self._marks else "") + note)
@@ -114,11 +131,21 @@ class Progress(NullProgress):
     def paused(self) -> Iterator[None]:
         """Moves the open line out of the way of other output on the same stream."""
         with self.lock:
+            if not self.labels and self.live and self._pending and self._line_open:
+                # The dot in flight moves to the fresh line below.
+                self._write("\b \b")
             self._end_line()
             try:
                 yield
             finally:
-                if self._header is not None:
+                if not self.labels:
+                    # A fresh line: redrawn dots would be counted twice.
+                    self._marks = []
+                    self._header = None
+                    if self._pending:
+                        self._header = f"{self.clock()} "
+                        self._draw()
+                elif self._header is not None:
                     self._draw()
 
     def blink(self) -> None:
