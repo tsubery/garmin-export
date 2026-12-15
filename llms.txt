@@ -11,7 +11,7 @@ Two modes. `archive DIR` exports the whole history once and afterwards fetches o
 - [src/garmin_export/datasets.py](src/garmin_export/datasets.py): the endpoint table (`DATASETS`, `SNAPSHOTS`, `ACTIVITY_KINDS`), date windowing and splitting responses by day. `_check_definitions()` validates the table at import.
 - [src/garmin_export/garmin.py](src/garmin_export/garmin.py): `GarminClient`. Exchanges the API key for a JWT, refreshes it, treats 404 as "no data" and reports each request to the progress display.
 - [src/garmin_export/http.py](src/garmin_export/http.py): the urllib wrapper. Retries 429/5xx and network errors with backoff and `Retry-After`, and logs every response at debug level.
-- [src/garmin_export/sinks.py](src/garmin_export/sinks.py): `LocalSink` (atomic writes) and `HomefolderSink` (`PUT /v1/documents/{topic}/{filename}`), plus `setup_link()`, which builds the Homefolder approval link.
+- [src/garmin_export/sinks.py](src/garmin_export/sinks.py): `LocalSink` (atomic writes) and `HomefolderSink` (`PUT /v1/documents/{folder}/{filename}`), plus `setup_link()`, which builds the Homefolder approval link.
 - [src/garmin_export/archive.py](src/garmin_export/archive.py): the archive manifest `.garmin-export.json`, which records the date ranges already fetched for each dataset.
 - [src/garmin_export/progress.py](src/garmin_export/progress.py): stderr progress lines and `ProgressLogHandler`, which keeps log records off the progress line.
 - [docs/garmin-personal-openapi.json](docs/garmin-personal-openapi.json): Garmin's Personal API spec, extracted from their Swagger page. It is the source of truth for paths, parameters and range limits.
@@ -29,13 +29,13 @@ Two modes. `archive DIR` exports the whole history once and afterwards fetches o
 
 ## Invariants and conventions
 
-- Every file name starts with `FILE_PREFIX` (`garmin.`), so exporters for other devices can share folders and Homefolder topics. Folder names are dataset names, the activity kinds, or `profile`, and are vendor-neutral. Homefolder topics are `<prefix>/<folder>`, with prefix `fitness` by default.
+- Every file name starts with `FILE_PREFIX` (`garmin.`), so exporters for other devices can share folders. Folder names are dataset names, the activity kinds, or `profile`, and are vendor-neutral. Homefolder folders are `<prefix>/<folder>`, with prefix `fitness` by default.
 - A request failure costs only its window. A window that failed is not marked covered, so the next archive run retries it. Five failures in a row end that dataset for the run. Destination failures (`SinkError`) and `AssertionError` are never swallowed: they stop the run.
 - Assertions guard programming invariants: window sizes, dates inside windows, file names, paths staying inside the archive, and one request at a time. A failing assertion means a bug, not bad data. Bad or surprising API data is logged as a warning instead.
 - Garmin requests are sequential. The progress display asserts this.
 - Credentials travel only in the `Authorization` header, added as unredirected so downloads that redirect don't leak them. URLs carry no secrets, which is why they may be logged. Never log the API key, the JWT or the Homefolder token. A test checks the debug log for them.
 - Without `-v` (the default unless stderr is a terminal, so in CI, whose logs are public in public repositories) output below debug level must not reveal which days have data, or activity ids and titles (an id opens the activity if it is shared): progress is bare dots (`Progress(labels=False)`), warnings name the dataset but no day, filename or URL (`Exporter._describe` reduces errors to `HTTP <status>` or the exception type), and HTTP retry warnings show only the host. Totals in the final `Done:` line are fine. The workflow's `DEBUG_CI` variable passes `--verbose --debug`.
-- Homefolder topics are created when the owner approves the link from `setup_link()`: exact `create`+`update` grants make records topics. The exporter never configures topics itself. A 401/403/404 from Homefolder exits with that link. A 409 means the document is final with other content: `HomefolderSink` keeps it and returns `kept-sealed`.
+- Homefolder folders are created when the owner approves the link from `setup_link()`: exact `create`+`update` grants make records folders. The exporter never configures folders itself. A 401/403/404 from Homefolder exits with that link. A 409 means the document is final with other content: `HomefolderSink` keeps it and returns `kept-sealed`.
 - Sealing (`Final: true`) only in `sync`: original activity files always; day files and activity details when `Exporter.sealed(day)`, i.e. the day is `--seal-after-days` old and the latest `lastSyncTimestampGMT` from `user-summary` is after the day's local end. `user-summary` therefore runs first. Profile snapshots are never final. Without a sync time nothing day-based is sealed: when unsure, stay provisional.
 
 ## Adding a dataset

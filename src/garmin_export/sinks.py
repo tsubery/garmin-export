@@ -54,13 +54,13 @@ class LocalSink:
 
 
 def setup_link(base_origin: str, prefix: str, folders: list[str]) -> str:
-    """Link where the owner approves a token for these topics. Approval is
-    where Homefolder creates the topics, so the exporter never configures any.
+    """Link where the owner approves a token for these folders. Approval is
+    where Homefolder creates the folders, so the exporter never configures any.
 
-    One exact grant per topic, rather than a subtree grant, so the request
-    names every topic to create.
+    One exact grant per folder, rather than a subtree grant, so the request
+    names every folder to create.
     """
-    grants = [{"topic": topic_for(prefix, folder), "scope": "exact", "operations": GRANT_OPERATIONS}
+    grants = [{"folder": folder_path(prefix, folder), "scope": "exact", "operations": GRANT_OPERATIONS}
               for folder in folders]
     payload = json.dumps({"name": SETUP_REQUEST_NAME, "grants": grants}, separators=(",", ":"))
     value = "template." + base64.urlsafe_b64encode(payload.encode()).decode().rstrip("=")
@@ -69,16 +69,16 @@ def setup_link(base_origin: str, prefix: str, folders: list[str]) -> str:
     return f"{base_origin.rstrip('/')}/dashboard/permissions/request?request={value}"
 
 
-def topic_for(prefix: str, folder: str) -> str:
+def folder_path(prefix: str, folder: str) -> str:
     prefix = prefix.strip("/")
     return f"{prefix}/{folder}" if prefix else folder
 
 
 class HomefolderSink:
-    """Writes named records via `PUT /v1/documents/{topic}/{filename}`.
+    """Writes named records via `PUT /v1/documents/{folder}/{filename}`.
 
-    Topics are `<prefix>/<folder>` in records mode, so re-exporting a day
-    replaces its file (last write wins). The topics and the token come from
+    Homefolder folders are `<prefix>/<folder>` in records mode, so re-exporting a day
+    replaces its file (last write wins). The folders and the token come from
     approving the setup link; problems with either point back to it.
     """
 
@@ -93,8 +93,8 @@ class HomefolderSink:
         return f"homefolder:{self.origin}/{self.prefix}"
 
     def put(self, folder: str, filename: str, data: bytes, content_type: str, final: bool = False) -> str:
-        topic = topic_for(self.prefix, folder)
-        url = f"{self.origin}/v1/documents/{_quote_topic(topic)}/{quote(filename, safe='')}"
+        path = folder_path(self.prefix, folder)
+        url = f"{self.origin}/v1/documents/{_quote_path(path)}/{quote(filename, safe='')}"
         headers = {"Content-Type": content_type, "Source-Id": SOURCE_ID}
         if final:
             headers["Final"] = "true"
@@ -107,30 +107,30 @@ class HomefolderSink:
                            timeout=self.timeout)
         except HttpError as e:
             if e.status == 409:
-                # Records topics without content dedup conflict only on a final document: Garmin
+                # Records folders without content dedup conflict only on a final document: Garmin
                 # revised a day after it was sealed. The sealed version stays; the summary counts it.
-                log.debug("%s/%s is final with other content; kept it", topic, filename)
+                log.debug("%s/%s is final with other content; kept it", path, filename)
                 return KEPT_SEALED
             problem = {
                 401: "The Homefolder token was rejected",
-                403: f"The Homefolder token may not write '{topic}'",
-                404: f"Homefolder has no topic '{topic}'",
+                403: f"The Homefolder token may not write '{path}'",
+                404: f"Homefolder has no folder '{path}'",
             }.get(e.status)
             if problem is None:
                 raise
             raise SystemExit(
-                f"{problem} (HTTP {e.status}). Approve a token for all of garmin-export's topics at\n"
+                f"{problem} (HTTP {e.status}). Approve a token for all of garmin-export's folders at\n"
                 f"  {self.setup_url}\nand set it as HOMEFOLDER_TOKEN."
             ) from None
         status = (resp.json() or {}).get("status", "ok")
         if status not in EXPECTED_STATUSES:
             # The filename names a day or an activity, so only the debug log has it.
             log.warning("Homefolder answered %r for a file in %s; expected one of %s",
-                        status, topic, ", ".join(sorted(EXPECTED_STATUSES)))
-            log.debug("Homefolder answered %r for %s/%s", status, topic, filename)
+                        status, path, ", ".join(sorted(EXPECTED_STATUSES)))
+            log.debug("Homefolder answered %r for %s/%s", status, path, filename)
         return status
 
 
-def _quote_topic(topic: str) -> str:
-    # Each segment separately: nested topics keep their literal slashes.
-    return "/".join(quote(segment, safe="") for segment in topic.split("/"))
+def _quote_path(path: str) -> str:
+    # Each segment separately: nested folders keep their literal slashes.
+    return "/".join(quote(segment, safe="") for segment in path.split("/"))

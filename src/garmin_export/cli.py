@@ -2,7 +2,7 @@
 
   archive DIR      full history into a local directory, which is the cache for later runs
   sync             stateless: the last N days to Homefolder and/or a directory, every run
-  homefolder-link  the link that creates the Homefolder topics and token sync needs
+  homefolder-link  the link that creates the Homefolder folders and token sync needs
 """
 
 from __future__ import annotations
@@ -148,7 +148,7 @@ def parse_args(argv: list[str] | None) -> argparse.Namespace:
     homefolder = argparse.ArgumentParser(add_help=False)
     hf = homefolder.add_argument_group("homefolder")
     hf.add_argument("--homefolder-prefix", default=os.environ.get("HOMEFOLDER_PREFIX", "fitness"),
-                    help="parent topic, vendor-neutral so another device's exporter can share it "
+                    help="parent folder, vendor-neutral so another device's exporter can share it "
                          "(default: fitness, env HOMEFOLDER_PREFIX)")
     hf.add_argument("--homefolder-base-origin",
                     default=os.environ.get("HOMEFOLDER_BASE_ORIGIN", DEFAULT_HOMEFOLDER_BASE),
@@ -224,9 +224,9 @@ def parse_args(argv: list[str] | None) -> argparse.Namespace:
 
     commands.add_parser(
         "homefolder-link", parents=[selecting, homefolder],
-        help="print the link that creates the Homefolder topics and token for sync",
+        help="print the link that creates the Homefolder folders and token for sync",
         description="Print a link to Homefolder where you approve a token for sync. Approving it "
-                    "creates the topics for the selected datasets.",
+                    "creates the folders for the selected datasets.",
     )
     commands.add_parser("datasets", help="list dataset names")
     return p.parse_args(argv)

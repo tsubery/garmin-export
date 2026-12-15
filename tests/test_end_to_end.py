@@ -108,18 +108,14 @@ class FakeServer(BaseHTTPRequestHandler):
         body = self.rfile.read(int(self.headers["Content-Length"]))
         if self.headers.get("Content-Encoding") == "gzip":
             body = gzip.decompress(body)
-        if any(self.path.endswith("/" + t) or f"/{t}/" in self.path for t in self.server.forbidden_topics):
+        if any(self.path.endswith("/" + t) or f"/{t}/" in self.path for t in self.server.forbidden_folders):
             return self.reply(403, b'{"type":"about:blank","title":"Forbidden","status":403}')
-        if self.path.startswith("/v1/topics/"):
-            assert json.loads(body) == {"mode": "records"}
-            self.server.topics.add(self.path[len("/v1/topics/"):])
-            return self.json({"status": "created"}, 201)
-        topic, filename = self.path[len("/v1/documents/"):].rsplit("/", 1)
-        if topic not in self.server.topics:
+        folder, filename = self.path[len("/v1/documents/"):].rsplit("/", 1)
+        if folder not in self.server.hf_folders:
             return self.reply(404, b'{"type":"about:blank","title":"Not Found","status":404}')
-        previous = self.server.docs.get((topic, filename))
+        previous = self.server.docs.get((folder, filename))
         final = self.headers.get("Final") == "true"
-        if (topic, filename) in self.server.final_docs:
+        if (folder, filename) in self.server.final_docs:
             if previous != body:
                 return self.reply(409, b'{"type":"about:blank","title":"Conflict","status":409}')
             status = "unchanged"
@@ -128,8 +124,8 @@ class FakeServer(BaseHTTPRequestHandler):
         else:
             status = "created" if previous is None else "replaced"
         if final:
-            self.server.final_docs.add((topic, filename))
-        self.server.docs[(topic, filename)] = body
+            self.server.final_docs.add((folder, filename))
+        self.server.docs[(folder, filename)] = body
         self.server.put_statuses.append(status)
         self.json({"status": status}, 201 if status == "created" else 200)
 
@@ -150,13 +146,13 @@ class CliTestCase(unittest.TestCase):
         srv = self.server
         srv.requests, srv.docs, srv.put_statuses = [], {}, []
         # As created by approving the setup link.
-        srv.topics = {f"fitness/{folder}" for folder in folders()}
+        srv.hf_folders = {f"fitness/{folder}" for folder in folders()}
         srv.history_start = "2026-01-15"
         srv.missing_hr_day = ACTIVITY_DAY
         srv.broken_hr_days = set()
         srv.download_broken = False
         srv.activity_name = "Morning Run"
-        srv.forbidden_topics = set()
+        srv.forbidden_folders = set()
         srv.final_docs = set()
         srv.last_sync = None
         threading.Thread(target=srv.serve_forever, daemon=True).start()
@@ -199,7 +195,7 @@ class SyncTest(CliTestCase):
                         "-d", datasets, *args)
 
     def final(self, folder):
-        return sorted(name for topic, name in self.server.final_docs if topic == f"fitness/{folder}")
+        return sorted(name for path, name in self.server.final_docs if path == f"fitness/{folder}")
 
     SEALING = "steps,user-summary,activities,activity-files,profile"
 
@@ -280,20 +276,20 @@ class SyncTest(CliTestCase):
         self.assertEqual(len(self.requested("/periodichealth-service/")), 5)
         self.assertEqual(len(self.files("steps")), 60)
 
-    def test_missing_grant_or_topic_points_to_the_setup_link(self):
-        self.server.forbidden_topics = {"fitness/steps"}
+    def test_missing_grant_or_folder_points_to_the_setup_link(self):
+        self.server.forbidden_folders = {"fitness/steps"}
         with self.assertRaises(SystemExit) as raised:
             self.sync(date(2026, 3, 3), datasets="steps")
         self.assertIn("may not write 'fitness/steps'", str(raised.exception))
         self.assertIn("https://homefolder.ai/dashboard/permissions/request?request=template.", str(raised.exception))
 
-        self.server.topics.discard("fitness/weight")
+        self.server.hf_folders.discard("fitness/weight")
         with self.assertRaises(SystemExit) as raised:
             self.sync(date(2026, 3, 3), datasets="weight")
-        self.assertIn("no topic 'fitness/weight'", str(raised.exception))
-        self.assertFalse(self.requested("/v1/topics/"), "the exporter never configures topics")
+        self.assertIn("no folder 'fitness/weight'", str(raised.exception))
+        self.assertFalse(self.requested("/v1/folders/"), "the exporter never configures folders")
 
-    def test_setup_link_requests_exact_grants_for_selected_topics(self):
+    def test_setup_link_requests_exact_grants_for_selected_folders(self):
         with mock.patch("sys.stdout", new_callable=io.StringIO) as out:
             self.assertEqual(main(["homefolder-link", "-x", "menstrual-cycle,menstrual-day",
                                    "--homefolder-prefix", "health"]), 0)
@@ -302,10 +298,12 @@ class SyncTest(CliTestCase):
         value = link.split("template.", 1)[1]
         self.assertNotIn("=", value)
         request = json.loads(base64.urlsafe_b64decode(value + "=" * (-len(value) % 4)))
-        topics = [g["topic"] for g in request["grants"]]
-        self.assertIn("health/sleep", topics)
-        self.assertIn("health/activity-files", topics)
-        self.assertNotIn("health/menstrual-cycle", topics)
+        # Homefolder rejects grants with keys outside its schema.
+        self.assertEqual({frozenset(g) for g in request["grants"]}, {frozenset({"folder", "scope", "operations"})})
+        paths = [g["folder"] for g in request["grants"]]
+        self.assertIn("health/sleep", paths)
+        self.assertIn("health/activity-files", paths)
+        self.assertNotIn("health/menstrual-cycle", paths)
         self.assertEqual({(g["scope"], tuple(g["operations"])) for g in request["grants"]},
                          {("exact", ("create", "update"))})
 

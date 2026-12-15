@@ -102,20 +102,20 @@ No state is kept: Every run fetches the whole window, activity files included, a
 
 ### Homefolder
 
-1. **[Approve a token for garmin-export](https://homefolder.ai/dashboard/permissions/request?request=template.eyJuYW1lIjoiR2FybWluIGV4cG9ydCIsImdyYW50cyI6W3sidG9waWMiOiJmaXRuZXNzL2RhaWx5LXN1bW1hcmllcyIsInNjb3BlIjoiZXhhY3QiLCJvcGVyYXRpb25zIjpbImNyZWF0ZSIsInVwZGF0ZSJdfSx7InRvcGljIjoiZml0bmVzcy9zdGVwcyIsInNjb3BlIjoiZXhhY3QiLCJvcGVyYXRpb25zIjpbImNyZWF0ZSIsInVwZGF0ZSJdfSx7InRvcGljIjoiZml0bmVzcy9zdHJlc3MiLCJzY29wZSI6ImV4YWN0Iiwib3BlcmF0aW9ucyI6WyJjcmVhdGUiLCJ1cGRhdGUiXX0seyJ0b3BpYyI6ImZpdG5lc3MvaHlkcmF0aW9uIiwic2NvcGUiOiJleGFjdCIsIm9wZXJhdGlvbnMiOlsiY3JlYXRlIiwidXBkYXRlIl19LHsidG9waWMiOiJmaXRuZXNzL3NsZWVwIiwic2NvcGUiOiJleGFjdCIsIm9wZXJhdGlvbnMiOlsiY3JlYXRlIiwidXBkYXRlIl19LHsidG9waWMiOiJmaXRuZXNzL2JvZHktYmF0dGVyeSIsInNjb3BlIjoiZXhhY3QiLCJvcGVyYXRpb25zIjpbImNyZWF0ZSIsInVwZGF0ZSJdfSx7InRvcGljIjoiZml0bmVzcy9ocnYiLCJzY29wZSI6ImV4YWN0Iiwib3BlcmF0aW9ucyI6WyJjcmVhdGUiLCJ1cGRhdGUiXX0seyJ0b3BpYyI6ImZpdG5lc3Mvdm8ybWF4Iiwic2NvcGUiOiJleGFjdCIsIm9wZXJhdGlvbnMiOlsiY3JlYXRlIiwidXBkYXRlIl19LHsidG9waWMiOiJmaXRuZXNzL3dlbGxuZXNzLWFjdGl2aXRpZXMiLCJzY29wZSI6ImV4YWN0Iiwib3BlcmF0aW9ucyI6WyJjcmVhdGUiLCJ1cGRhdGUiXX0seyJ0b3BpYyI6ImZpdG5lc3Mvd2VpZ2h0Iiwic2NvcGUiOiJleGFjdCIsIm9wZXJhdGlvbnMiOlsiY3JlYXRlIiwidXBkYXRlIl19LHsidG9waWMiOiJmaXRuZXNzL3dlaWdodC1kYWlseSIsInNjb3BlIjoiZXhhY3QiLCJvcGVyYXRpb25zIjpbImNyZWF0ZSIsInVwZGF0ZSJdfSx7InRvcGljIjoiZml0bmVzcy9oZWFydC1yYXRlIiwic2NvcGUiOiJleGFjdCIsIm9wZXJhdGlvbnMiOlsiY3JlYXRlIiwidXBkYXRlIl19LHsidG9waWMiOiJmaXRuZXNzL3VzZXItc3VtbWFyeSIsInNjb3BlIjoiZXhhY3QiLCJvcGVyYXRpb25zIjpbImNyZWF0ZSIsInVwZGF0ZSJdfSx7InRvcGljIjoiZml0bmVzcy9zcG8yIiwic2NvcGUiOiJleGFjdCIsIm9wZXJhdGlvbnMiOlsiY3JlYXRlIiwidXBkYXRlIl19LHsidG9waWMiOiJmaXRuZXNzL2hydi1yZWFkaW5ncyIsInNjb3BlIjoiZXhhY3QiLCJvcGVyYXRpb25zIjpbImNyZWF0ZSIsInVwZGF0ZSJdfSx7InRvcGljIjoiZml0bmVzcy9zbGVlcC1kZXRhaWwiLCJzY29wZSI6ImV4YWN0Iiwib3BlcmF0aW9ucyI6WyJjcmVhdGUiLCJ1cGRhdGUiXX0seyJ0b3BpYyI6ImZpdG5lc3MvbnV0cml0aW9uIiwic2NvcGUiOiJleGFjdCIsIm9wZXJhdGlvbnMiOlsiY3JlYXRlIiwidXBkYXRlIl19LHsidG9waWMiOiJmaXRuZXNzL21lbnN0cnVhbC1jeWNsZSIsInNjb3BlIjoiZXhhY3QiLCJvcGVyYXRpb25zIjpbImNyZWF0ZSIsInVwZGF0ZSJdfSx7InRvcGljIjoiZml0bmVzcy9tZW5zdHJ1YWwtZGF5Iiwic2NvcGUiOiJleGFjdCIsIm9wZXJhdGlvbnMiOlsiY3JlYXRlIiwidXBkYXRlIl19LHsidG9waWMiOiJmaXRuZXNzL2FjdGl2aXRpZXMiLCJzY29wZSI6ImV4YWN0Iiwib3BlcmF0aW9ucyI6WyJjcmVhdGUiLCJ1cGRhdGUiXX0seyJ0b3BpYyI6ImZpdG5lc3MvYWN0aXZpdHktd29ya291dHMiLCJzY29wZSI6ImV4YWN0Iiwib3BlcmF0aW9ucyI6WyJjcmVhdGUiLCJ1cGRhdGUiXX0seyJ0b3BpYyI6ImZpdG5lc3MvYWN0aXZpdHktZmlsZXMiLCJzY29wZSI6ImV4YWN0Iiwib3BlcmF0aW9ucyI6WyJjcmVhdGUiLCJ1cGRhdGUiXX0seyJ0b3BpYyI6ImZpdG5lc3MvcHJvZmlsZSIsInNjb3BlIjoiZXhhY3QiLCJvcGVyYXRpb25zIjpbImNyZWF0ZSIsInVwZGF0ZSJdfV19)** on Homefolder. Approving it creates the
-   topics `fitness/sleep`, `fitness/heart-rate` and so on, and shows the token once.
+1. **[Approve a token for garmin-export](https://homefolder.ai/dashboard/permissions/request?request=template.eyJuYW1lIjoiR2FybWluIGV4cG9ydCIsImdyYW50cyI6W3siZm9sZGVyIjoiZml0bmVzcy9kYWlseS1zdW1tYXJpZXMiLCJzY29wZSI6ImV4YWN0Iiwib3BlcmF0aW9ucyI6WyJjcmVhdGUiLCJ1cGRhdGUiXX0seyJmb2xkZXIiOiJmaXRuZXNzL3N0ZXBzIiwic2NvcGUiOiJleGFjdCIsIm9wZXJhdGlvbnMiOlsiY3JlYXRlIiwidXBkYXRlIl19LHsiZm9sZGVyIjoiZml0bmVzcy9zdHJlc3MiLCJzY29wZSI6ImV4YWN0Iiwib3BlcmF0aW9ucyI6WyJjcmVhdGUiLCJ1cGRhdGUiXX0seyJmb2xkZXIiOiJmaXRuZXNzL2h5ZHJhdGlvbiIsInNjb3BlIjoiZXhhY3QiLCJvcGVyYXRpb25zIjpbImNyZWF0ZSIsInVwZGF0ZSJdfSx7ImZvbGRlciI6ImZpdG5lc3Mvc2xlZXAiLCJzY29wZSI6ImV4YWN0Iiwib3BlcmF0aW9ucyI6WyJjcmVhdGUiLCJ1cGRhdGUiXX0seyJmb2xkZXIiOiJmaXRuZXNzL2JvZHktYmF0dGVyeSIsInNjb3BlIjoiZXhhY3QiLCJvcGVyYXRpb25zIjpbImNyZWF0ZSIsInVwZGF0ZSJdfSx7ImZvbGRlciI6ImZpdG5lc3MvaHJ2Iiwic2NvcGUiOiJleGFjdCIsIm9wZXJhdGlvbnMiOlsiY3JlYXRlIiwidXBkYXRlIl19LHsiZm9sZGVyIjoiZml0bmVzcy92bzJtYXgiLCJzY29wZSI6ImV4YWN0Iiwib3BlcmF0aW9ucyI6WyJjcmVhdGUiLCJ1cGRhdGUiXX0seyJmb2xkZXIiOiJmaXRuZXNzL3dlbGxuZXNzLWFjdGl2aXRpZXMiLCJzY29wZSI6ImV4YWN0Iiwib3BlcmF0aW9ucyI6WyJjcmVhdGUiLCJ1cGRhdGUiXX0seyJmb2xkZXIiOiJmaXRuZXNzL3dlaWdodCIsInNjb3BlIjoiZXhhY3QiLCJvcGVyYXRpb25zIjpbImNyZWF0ZSIsInVwZGF0ZSJdfSx7ImZvbGRlciI6ImZpdG5lc3Mvd2VpZ2h0LWRhaWx5Iiwic2NvcGUiOiJleGFjdCIsIm9wZXJhdGlvbnMiOlsiY3JlYXRlIiwidXBkYXRlIl19LHsiZm9sZGVyIjoiZml0bmVzcy9oZWFydC1yYXRlIiwic2NvcGUiOiJleGFjdCIsIm9wZXJhdGlvbnMiOlsiY3JlYXRlIiwidXBkYXRlIl19LHsiZm9sZGVyIjoiZml0bmVzcy91c2VyLXN1bW1hcnkiLCJzY29wZSI6ImV4YWN0Iiwib3BlcmF0aW9ucyI6WyJjcmVhdGUiLCJ1cGRhdGUiXX0seyJmb2xkZXIiOiJmaXRuZXNzL3NwbzIiLCJzY29wZSI6ImV4YWN0Iiwib3BlcmF0aW9ucyI6WyJjcmVhdGUiLCJ1cGRhdGUiXX0seyJmb2xkZXIiOiJmaXRuZXNzL2hydi1yZWFkaW5ncyIsInNjb3BlIjoiZXhhY3QiLCJvcGVyYXRpb25zIjpbImNyZWF0ZSIsInVwZGF0ZSJdfSx7ImZvbGRlciI6ImZpdG5lc3Mvc2xlZXAtZGV0YWlsIiwic2NvcGUiOiJleGFjdCIsIm9wZXJhdGlvbnMiOlsiY3JlYXRlIiwidXBkYXRlIl19LHsiZm9sZGVyIjoiZml0bmVzcy9udXRyaXRpb24iLCJzY29wZSI6ImV4YWN0Iiwib3BlcmF0aW9ucyI6WyJjcmVhdGUiLCJ1cGRhdGUiXX0seyJmb2xkZXIiOiJmaXRuZXNzL21lbnN0cnVhbC1jeWNsZSIsInNjb3BlIjoiZXhhY3QiLCJvcGVyYXRpb25zIjpbImNyZWF0ZSIsInVwZGF0ZSJdfSx7ImZvbGRlciI6ImZpdG5lc3MvbWVuc3RydWFsLWRheSIsInNjb3BlIjoiZXhhY3QiLCJvcGVyYXRpb25zIjpbImNyZWF0ZSIsInVwZGF0ZSJdfSx7ImZvbGRlciI6ImZpdG5lc3MvYWN0aXZpdGllcyIsInNjb3BlIjoiZXhhY3QiLCJvcGVyYXRpb25zIjpbImNyZWF0ZSIsInVwZGF0ZSJdfSx7ImZvbGRlciI6ImZpdG5lc3MvYWN0aXZpdHktd29ya291dHMiLCJzY29wZSI6ImV4YWN0Iiwib3BlcmF0aW9ucyI6WyJjcmVhdGUiLCJ1cGRhdGUiXX0seyJmb2xkZXIiOiJmaXRuZXNzL2FjdGl2aXR5LWZpbGVzIiwic2NvcGUiOiJleGFjdCIsIm9wZXJhdGlvbnMiOlsiY3JlYXRlIiwidXBkYXRlIl19LHsiZm9sZGVyIjoiZml0bmVzcy9wcm9maWxlIiwic2NvcGUiOiJleGFjdCIsIm9wZXJhdGlvbnMiOlsiY3JlYXRlIiwidXBkYXRlIl19XX0)** on Homefolder. Approving it creates the
+   folders `fitness/sleep`, `fitness/heart-rate` and so on, and shows the token once.
 2. Set `HOMEFOLDER_ORIGIN` to your tenant origin (e.g. `https://you.homefolder.ai`) and
    `HOMEFOLDER_TOKEN` to the token.
 
-The link asks for `create` and `update`, as exact grants on each topic, and nothing else.
-If you skip datasets or use another parent topic, generate a link that matches:
+The link asks for `create` and `update`, as exact grants on each folder, and nothing else.
+If you skip datasets or use another parent folder, generate a link that matches:
 
 ```sh
 garmin-export homefolder-link -x menstrual-cycle,menstrual-day --homefolder-prefix health
 ```
 
-Records are written with `PUT /v1/documents/{topic}/{file}`, so identical content is reported
-`unchanged` and a revised day replaces its record. If a token or topic is missing, sync stops
+Records are written with `PUT /v1/documents/{folder}/{file}`, so identical content is reported
+`unchanged` and a revised day replaces its record. If a token or folder is missing, sync stops
 and prints the link.
 
 **Sealing.** Files that Garmin has stopped changing are sent with `Final: true`, which makes them
@@ -130,8 +130,8 @@ If Garmin revises a day after it was sealed, the sealed version is kept and the 
 counts it as `kept-sealed`. `--seal-after-days N` changes the age; `--no-seal` turns sealing off.
 Sealed documents are plain files on the Homefolder server, so the owner can still fix one by hand.
 
-The default parent topic is `fitness`, file names start with their source
-(`garmin.2026-12-10.json`). This way, an exporter for another device can then write to the same topics
+The default parent folder is `fitness`, file names start with their source
+(`garmin.2026-12-10.json`). This way, an exporter for another device can then write to the same folders
 without colliding, and tools reading them don't need to change. `fitness` follows the
 [Portable Personal Data](https://github.com/tsubery/portable-personal-data) example layout
 (`fitness/activities`, `fitness/sleep`, `fitness/nutrition`). Use `--homefolder-prefix` or
@@ -182,7 +182,7 @@ fork:
    - `TZ`: Your timezone, which decides what "today" is and so which days an activity covers.
      Default: `America/Chicago` (US Central). See [Timezone](#timezone) for the format.
    - `GARMIN_EXCLUDE`: Datasets your account doesn't use, so runs don't report them as failed.
-   - `HOMEFOLDER_PREFIX`: A parent topic/folder. Default is `fitness`.
+   - `HOMEFOLDER_PREFIX`: A parent folder. Default is `fitness`.
    - `S3_REGION`: The bucket's region. Default: `us-east-1`; R2 uses `auto`.
    - `DEBUG_CI`: `true` for detailed logs (`--verbose --debug`) when something goes wrong.
      Otherwise the log shows only a dot per request, warnings and totals, since logs of a public

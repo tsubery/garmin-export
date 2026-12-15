@@ -16,7 +16,7 @@
 #   variables: TZ                       optional, IANA timezone name, e.g. Europe/Berlin (default America/Chicago)
 #              GARMIN_EXCLUDE           optional, datasets your account doesn't use, e.g.
 #                                       menstrual-cycle,menstrual-day; otherwise every run reports them failed
-#              HOMEFOLDER_PREFIX        optional, parent topic (default fitness)
+#              HOMEFOLDER_PREFIX        optional, parent folder (default fitness)
 #              S3_REGION                optional, bucket region (default us-east-1; R2 uses auto)
 #              DEBUG_CI                 optional, true for detailed logs that name days and activities
 #                                       (public in a public repository); delete it when done

@@ -102,7 +102,7 @@ SNAPSHOTS = [
 ACTIVITY_KINDS = ("activities", "activity-workouts", "activity-files")
 
 # Every file name starts with the source, so exporters for other devices can
-# write to the same folders/topics without colliding: garmin.2026-12-10.json.
+# write to the same folders without colliding: garmin.2026-12-10.json.
 FILE_PREFIX = "garmin."
 
 
@@ -125,7 +125,7 @@ def _placeholders(ds: Dataset) -> set[str]:
 
 
 def folders(selection: set[str] | None = None) -> list[str]:
-    """Output folders (Homefolder topics) in export order, optionally only those selected."""
+    """Output folders (under the Homefolder prefix) in export order, optionally only those selected."""
     names = [ds.name for ds in DATASETS] + list(ACTIVITY_KINDS) + ["profile"]
     return [name for name in names if selection is None or name in selection]
 
