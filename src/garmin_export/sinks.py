@@ -2,14 +2,13 @@
 
 from __future__ import annotations
 
-import base64
 import gzip
 import json
 import logging
 import os
 import tempfile
 from pathlib import Path
-from urllib.parse import quote
+from urllib.parse import quote, urlencode
 
 from .http import HttpError, request
 
@@ -60,13 +59,13 @@ def setup_link(base_origin: str, prefix: str, folders: list[str]) -> str:
     One exact grant per folder, rather than a subtree grant, so the request
     names every folder to create.
     """
-    grants = [{"folder": folder_path(prefix, folder), "scope": "exact", "operations": GRANT_OPERATIONS}
-              for folder in folders]
-    payload = json.dumps({"name": SETUP_REQUEST_NAME, "grants": grants}, separators=(",", ":"))
-    value = "template." + base64.urlsafe_b64encode(payload.encode()).decode().rstrip("=")
-    if len(value) > MAX_SETUP_REQUEST_CHARS:
-        raise ValueError(f"setup request is {len(value)} characters; Homefolder accepts {MAX_SETUP_REQUEST_CHARS}")
-    return f"{base_origin.rstrip('/')}/dashboard/permissions/request?request={value}"
+    details = [{"type": "homefolder_folder", "folder": folder_path(prefix, folder), "actions": GRANT_OPERATIONS}
+               for folder in folders]
+    query = urlencode({"name": SETUP_REQUEST_NAME,
+                       "authorization_details": json.dumps(details, separators=(",", ":"))})
+    if len(query) > MAX_SETUP_REQUEST_CHARS:
+        raise ValueError(f"setup request is {len(query)} characters; Homefolder accepts {MAX_SETUP_REQUEST_CHARS}")
+    return f"{base_origin.rstrip('/')}/dashboard/permissions/request?{query}"
 
 
 def folder_path(prefix: str, folder: str) -> str:

@@ -281,7 +281,7 @@ class SyncTest(CliTestCase):
         with self.assertRaises(SystemExit) as raised:
             self.sync(date(2026, 3, 3), datasets="steps")
         self.assertIn("may not write 'fitness/steps'", str(raised.exception))
-        self.assertIn("https://homefolder.ai/dashboard/permissions/request?request=template.", str(raised.exception))
+        self.assertIn("https://homefolder.ai/dashboard/permissions/request?name=", str(raised.exception))
 
         self.server.hf_folders.discard("fitness/weight")
         with self.assertRaises(SystemExit) as raised:
@@ -294,18 +294,19 @@ class SyncTest(CliTestCase):
             self.assertEqual(main(["homefolder-link", "-x", "menstrual-cycle,menstrual-day",
                                    "--homefolder-prefix", "health"]), 0)
         link = out.getvalue().strip()
-        self.assertTrue(link.startswith("https://homefolder.ai/dashboard/permissions/request?request=template."))
-        value = link.split("template.", 1)[1]
-        self.assertNotIn("=", value)
-        request = json.loads(base64.urlsafe_b64decode(value + "=" * (-len(value) % 4)))
-        # Homefolder rejects grants with keys outside its schema.
-        self.assertEqual({frozenset(g) for g in request["grants"]}, {frozenset({"folder", "scope", "operations"})})
-        paths = [g["folder"] for g in request["grants"]]
+        base, query = link.split("?", 1)
+        self.assertEqual(base, "https://homefolder.ai/dashboard/permissions/request")
+        params = parse_qs(query, strict_parsing=True)
+        self.assertEqual(params["name"], ["Garmin export"])
+        details = json.loads(params["authorization_details"][0])
+        # Homefolder rejects entries with keys outside the homefolder_folder type.
+        self.assertEqual({frozenset(d) for d in details}, {frozenset({"type", "folder", "actions"})})
+        paths = [d["folder"] for d in details]
         self.assertIn("health/sleep", paths)
         self.assertIn("health/activity-files", paths)
         self.assertNotIn("health/menstrual-cycle", paths)
-        self.assertEqual({(g["scope"], tuple(g["operations"])) for g in request["grants"]},
-                         {("exact", ("create", "update"))})
+        self.assertEqual({(d["type"], tuple(d["actions"])) for d in details},
+                         {("homefolder_folder", ("create", "update"))})
 
     def test_sink_failure_stops_the_run(self):
         (self.out / "daily-summaries").write_text("a file where the folder should be")
