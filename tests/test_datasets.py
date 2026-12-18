@@ -1,3 +1,7 @@
+import os
+import re
+import subprocess
+import sys
 import unittest
 from datetime import date
 from pathlib import Path
@@ -65,6 +69,16 @@ class RequestForTest(unittest.TestCase):
 
 
 class ReadmeTest(unittest.TestCase):
+    def test_readme_matches_default_homefolder_link_command(self):
+        env = {k: v for k, v in os.environ.items() if not k.startswith("HOMEFOLDER_")}
+        output = subprocess.check_output(
+            [sys.executable, "-m", "garmin_export", "homefolder-link"], env=env, text=True
+        )
+        readme = (Path(__file__).parent.parent / "README.md").read_text(encoding="utf-8")
+        links = re.findall(r"\((https://homefolder\.ai/dashboard/permissions/request\?[^)]+)\)", readme)
+        self.assertEqual(links, output.splitlines(), "regenerate the README link with garmin-export homefolder-link")
+        self.assertEqual(len(links), 1)
+
     def test_setup_link_in_readme_matches_the_datasets(self):
         readme = (Path(__file__).parent.parent / "README.md").read_text()
         expected = setup_link(DEFAULT_HOMEFOLDER_BASE, "fitness", folders())

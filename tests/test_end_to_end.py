@@ -306,7 +306,7 @@ class SyncTest(CliTestCase):
         self.assertIn("health/activity-files", paths)
         self.assertNotIn("health/menstrual-cycle", paths)
         self.assertEqual({(d["type"], tuple(d["actions"])) for d in details},
-                         {("homefolder_folder", ("create", "update"))})
+                         {("homefolder_folder", ("create", "modify"))})
 
     def test_sink_failure_stops_the_run(self):
         (self.out / "daily-summaries").write_text("a file where the folder should be")

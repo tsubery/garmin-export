@@ -18,8 +18,8 @@ GZIP_THRESHOLD_BYTES = 64 * 1024
 SOURCE_ID = "garmin-export"
 DEFAULT_HOMEFOLDER_BASE = "https://homefolder.ai"
 SETUP_REQUEST_NAME = "Garmin export"
-# Operations for PUT /v1/documents: update replaces a record, create adds a new one.
-GRANT_OPERATIONS = ["create", "update"]
+# PUT requires modify, plus create when the file is missing.
+GRANT_OPERATIONS = ["create", "modify"]
 MAX_SETUP_REQUEST_CHARS = 6000
 # replaceRecord answers in openapi.json.
 EXPECTED_STATUSES = {"created", "replaced", "unchanged", "finalized"}
