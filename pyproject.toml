@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "garmin-export"
-version = "0.1.0"
+dynamic = ["version"]
 description = "Back up your Garmin Connect data (FIT files, sleep, HRV, health) via Garmin's official Personal API, no password login"
 readme = "README.md"
 license = "MIT"
@@ -31,6 +31,13 @@ classifiers = [
     "Topic :: Utilities",
 ]
 
+[project.optional-dependencies]
+# Pinned so CI is reproducible; Dependabot keeps them current.
+test = ["jsonschema==4.26.0"]
+# Separate from test: coverage needs Python 3.11+, and the tests still run locally on 3.10.
+coverage = ["coverage==7.18.0"]
+lint = ["ruff==0.17.8"]
+
 [project.urls]
 Homepage = "https://github.com/tsubery/garmin-export"
 Issues = "https://github.com/tsubery/garmin-export/issues"
@@ -38,6 +45,9 @@ Issues = "https://github.com/tsubery/garmin-export/issues"
 
 [project.scripts]
 garmin-export = "garmin_export.cli:main"
+
+[tool.setuptools.dynamic]
+version = { attr = "garmin_export.__version__" }
 
 [tool.setuptools.packages.find]
 where = ["src"]
@@ -48,3 +58,13 @@ target-version = "py310"
 
 [tool.ruff.lint]
 select = ["E", "F", "W", "I", "B", "UP", "SIM"]
+
+[tool.coverage.run]
+branch = true
+source_pkgs = ["garmin_export"]
+omit = ["*/__main__.py"]
+
+[tool.coverage.report]
+fail_under = 85
+show_missing = true
+skip_covered = true

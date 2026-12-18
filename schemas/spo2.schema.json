@@ -1,0 +1,309 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "garmin-export spo2",
+  "description": "Intraday SpO2 and acclimation (one request per day)",
+  "$ref": "#/$defs/DailySpO2AndAcclimationDTO",
+  "$defs": {
+    "DailySpO2AndAcclimationDTO": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "properties": {
+        "userProfilePK": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "int64"
+        },
+        "calendarDate": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "startTimestampGMT": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "iso 8601 timestamp without GMT offset or 'Z' indicator!"
+        },
+        "endTimestampGMT": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "iso 8601 timestamp without GMT offset or 'Z' indicator!"
+        },
+        "startTimestampLocal": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "iso 8601 timestamp without GMT offset or 'Z' indicator!"
+        },
+        "endTimestampLocal": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "iso 8601 timestamp without GMT offset or 'Z' indicator!"
+        },
+        "sleepStartTimestampGMT": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "iso 8601 timestamp without GMT offset or 'Z' indicator!"
+        },
+        "sleepEndTimestampGMT": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "iso 8601 timestamp without GMT offset or 'Z' indicator!"
+        },
+        "sleepStartTimestampLocal": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "iso 8601 timestamp without GMT offset or 'Z' indicator!"
+        },
+        "sleepEndTimestampLocal": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "iso 8601 timestamp without GMT offset or 'Z' indicator!"
+        },
+        "tomorrowSleepStartTimestampGMT": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "iso 8601 timestamp without GMT offset or 'Z' indicator!"
+        },
+        "tomorrowSleepEndTimestampGMT": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "iso 8601 timestamp without GMT offset or 'Z' indicator!"
+        },
+        "tomorrowSleepStartTimestampLocal": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "iso 8601 timestamp without GMT offset or 'Z' indicator!"
+        },
+        "tomorrowSleepEndTimestampLocal": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "iso 8601 timestamp without GMT offset or 'Z' indicator!"
+        },
+        "averageSpO2": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "description": "Average blood oxygen saturation (SpO2) percentage measured during the reporting window.",
+          "format": "double"
+        },
+        "lowestSpO2": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "description": "Lowest blood oxygen saturation (SpO2) percentage measured during the reporting window.",
+          "format": "int32"
+        },
+        "lastSevenDaysAvgSpO2": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "description": "Average SpO2 percentage over the trailing 7 days, used as a baseline for acclimation comparison.",
+          "format": "double"
+        },
+        "latestSpO2": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "description": "Most recent SpO2 reading percentage.",
+          "format": "int32"
+        },
+        "latestSpO2TimestampGMT": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "iso 8601 timestamp without GMT offset or 'Z' indicator! Timestamp, in UTC, of the most recent SpO2 reading."
+        },
+        "latestSpO2TimestampLocal": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "iso 8601 timestamp without GMT offset or 'Z' indicator! Timestamp, in the user's local timezone, of the most recent SpO2 reading."
+        },
+        "avgSleepSpO2": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "format": "double"
+        },
+        "avgTomorrowSleepSpO2": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "format": "double"
+        },
+        "spO2SingleValuesDescriptorList": {
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "$ref": "#/$defs/SPO2ValueDescriptorDTO"
+          }
+        },
+        "spO2SingleValues": {
+          "type": [
+            "array",
+            "null"
+          ],
+          "description": "Raw individual SpO2 readings for the day; each inner array is a row described by spO2SingleValuesDescriptorList.",
+          "items": {
+            "type": [
+              "array",
+              "null"
+            ],
+            "items": {}
+          }
+        },
+        "spO2HourlyAveragesDescriptorList": {
+          "type": [
+            "array",
+            "null"
+          ],
+          "description": "Column descriptors (index + key) describing the layout of each row in spO2HourlyAverages (timestamp, spo2Level, monitoringEnvironmentLevel).",
+          "items": {
+            "$ref": "#/$defs/SPO2AcclimationValueDescriptorDTO"
+          }
+        },
+        "spO2HourlyAverages": {
+          "type": [
+            "array",
+            "null"
+          ],
+          "description": "Hourly-averaged SpO2 acclimation readings; each inner array is a row described by spO2HourlyAveragesDescriptorList.",
+          "items": {
+            "type": [
+              "array",
+              "null"
+            ],
+            "items": {}
+          }
+        },
+        "monitoringEnvironmentValuesDescriptorList": {
+          "type": [
+            "array",
+            "null"
+          ],
+          "description": "Column descriptors (index + key) describing the layout of each row in monitoringEnvironmentValues (timestamp, monitoringEnvironmentLevel).",
+          "items": {
+            "$ref": "#/$defs/MonitoringEnvironmentValueDescriptorDTO"
+          }
+        },
+        "monitoringEnvironmentValues": {
+          "type": [
+            "array",
+            "null"
+          ],
+          "description": "Raw monitoring-environment level readings; each inner array is a row described by monitoringEnvironmentValuesDescriptorList.",
+          "items": {
+            "type": [
+              "array",
+              "null"
+            ],
+            "items": {}
+          }
+        }
+      }
+    },
+    "MonitoringEnvironmentValueDescriptorDTO": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "properties": {
+        "monEnvValueDescIndex": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "int32"
+        },
+        "monEnvValueDescKey": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Name of the column described: timestamp or monitoringEnvironmentLevel."
+        }
+      }
+    },
+    "SPO2AcclimationValueDescriptorDTO": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "properties": {
+        "spo2ValueDescIndex": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "int32"
+        },
+        "spo2ValueDescKey": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Name of the column described: timestamp, spo2Level, or monitoringEnvironmentLevel."
+        }
+      }
+    },
+    "SPO2ValueDescriptorDTO": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "properties": {
+        "spo2ValueDescriptorIndex": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "int32"
+        },
+        "spo2ValueDescriptorKey": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,280 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "garmin-export profile/settings",
+  "description": "Current settings, overwritten on every run",
+  "$ref": "#/$defs/UserSettingsDTO",
+  "$defs": {
+    "DayOfWeekDTO": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "properties": {
+        "dayId": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "int32"
+        },
+        "dayName": {
+          "description": "The name of the day of the week.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "sortOrder": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "int32"
+        },
+        "isPossibleFirstDay": {
+          "description": "Indicates whether the day is the first day of the week.",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        }
+      }
+    },
+    "HydrationContainer": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "properties": {
+        "name": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "volume": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "int32"
+        },
+        "unit": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    },
+    "UnitFormatDTO": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "properties": {
+        "formatId": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "int64"
+        },
+        "formatKey": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "minFraction": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "int32"
+        },
+        "maxFraction": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "int32"
+        },
+        "groupingUsed": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "displayFormat": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    },
+    "UserSettingsDTO": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "properties": {
+        "displayName": {
+          "description": "The user's display name.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "preferredLocale": {
+          "description": "The user's preferred locale.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "measurementSystem": {
+          "description": "The user's preferred measurement system.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "firstDayOfWeek": {
+          "description": "The user's preferred first day of the week.",
+          "allOf": [
+            {
+              "$ref": "#/$defs/DayOfWeekDTO"
+            }
+          ]
+        },
+        "numberFormat": {
+          "description": "The user's preferred number format.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "timeFormat": {
+          "description": "The user's preferred time format.",
+          "allOf": [
+            {
+              "$ref": "#/$defs/UnitFormatDTO"
+            }
+          ]
+        },
+        "dateFormat": {
+          "description": "The user's preferred date format.",
+          "allOf": [
+            {
+              "$ref": "#/$defs/UnitFormatDTO"
+            }
+          ]
+        },
+        "powerFormat": {
+          "description": "The user's preferred power format.",
+          "allOf": [
+            {
+              "$ref": "#/$defs/UnitFormatDTO"
+            }
+          ]
+        },
+        "heartRateFormat": {
+          "description": "The user's preferred heart rate format.",
+          "allOf": [
+            {
+              "$ref": "#/$defs/UnitFormatDTO"
+            }
+          ]
+        },
+        "timeZone": {
+          "description": "The user's time zone.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "hydrationMeasurementUnit": {
+          "description": "The user's preferred hydration measurement unit.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "hydrationContainers": {
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "$ref": "#/$defs/HydrationContainer"
+          }
+        },
+        "glucoseMeasurementUnit": {
+          "description": "The user's preferred glucose measurement unit.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "golfDistanceUnit": {
+          "description": "The user's preferred golf distance unit.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "golfElevationUnit": {
+          "description": "The user's preferred golf elevation unit.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "golfSpeedUnit": {
+          "description": "The user's preferred golf speed unit.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "wheelchairModeEnabled": {
+          "description": "Indicates whether the wheelchair mode is enabled.",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "availableTrainingDays": {
+          "description": "The days of the week the user is available for training.",
+          "uniqueItems": true,
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "preferredLongTrainingDays": {
+          "description": "The days of the week the user prefers for long training sessions.",
+          "uniqueItems": true,
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
+      }
+    }
+  }
+}

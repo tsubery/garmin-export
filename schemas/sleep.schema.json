@@ -1,0 +1,733 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "garmin-export sleep",
+  "description": "Nightly sleep summary (stages, score, SpO2, respiration)",
+  "anyOf": [
+    {
+      "$ref": "#/$defs/DailySleepDTO"
+    },
+    {
+      "type": [
+        "array"
+      ],
+      "items": {
+        "$ref": "#/$defs/DailySleepDTO"
+      }
+    }
+  ],
+  "$defs": {
+    "DailyNapDTO": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "properties": {
+        "userProfilePK": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "int64"
+        },
+        "deviceId": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "int64"
+        },
+        "calendarDate": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "date"
+        },
+        "napTimeSec": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "int32"
+        },
+        "napStartTimestampGMT": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Start of the nap, in UTC.",
+          "format": "date-time"
+        },
+        "napEndTimestampGMT": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "End of the nap, in UTC.",
+          "format": "date-time"
+        },
+        "napFeedback": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "napSource": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "description": "Numeric code identifying how the nap was recorded: 0=AUTOMATIC (auto-detected by the device), 1=MANUAL_DEVICE (confirmed manually on the device), 2 = MANUAL_GC.",
+          "format": "int32"
+        },
+        "napStartTimeOffset": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "description": "Timezone offset from UTC in minutes.",
+          "format": "int32"
+        },
+        "napEndTimeOffset": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "description": "Timezone offset from UTC in minutes.",
+          "format": "int32"
+        },
+        "createTimestampGMT": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "date-time"
+        },
+        "updateTimestampGMT": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "date-time"
+        }
+      }
+    },
+    "DailySleepDTO": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "properties": {
+        "id": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "int64"
+        },
+        "userProfilePK": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "int64"
+        },
+        "calendarDate": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Calendar date the sleep is associated with, in yyyy-MM-dd format."
+        },
+        "sleepTimeSeconds": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "description": "Total measured sleep time in seconds, excluding naps.",
+          "format": "int32"
+        },
+        "napTimeSeconds": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "description": "Sum, in seconds, of all naps recorded for this calendar date.",
+          "format": "int32"
+        },
+        "sleepWindowConfirmed": {
+          "type": [
+            "boolean",
+            "null"
+          ],
+          "description": "Whether the sleep window has been confirmed."
+        },
+        "sleepWindowConfirmationType": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Type of the sleep window was confirmed. One of: unconfirmed, device_confirmed, manually_confirmed, auto_confirmed, auto_confirmed_final, off_wrist, enhanced_confirmed, enhanced_confirmed_final."
+        },
+        "sleepStartTimestampGMT": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Start of the confirmed/final sleep window, in UTC, in ms.",
+          "format": "date-time"
+        },
+        "sleepEndTimestampGMT": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "End of the confirmed/final sleep window, in UTC, in ms.",
+          "format": "date-time"
+        },
+        "sleepStartTimestampLocal": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Start of the confirmed/final sleep window, in user's local timezone offset, in ms.",
+          "format": "date-time"
+        },
+        "sleepEndTimestampLocal": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "End of the confirmed/final sleep window, in user's local timezone offset, in ms.",
+          "format": "date-time"
+        },
+        "autoSleepStartTimestampGMT": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Start of the auto-detected sleep window.",
+          "format": "date-time"
+        },
+        "autoSleepEndTimestampGMT": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "End of the auto-detected sleep window.",
+          "format": "date-time"
+        },
+        "sleepQualityTypePK": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Sleep quality classification key (poor, average, good, excellent)."
+        },
+        "sleepResultTypePK": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Sleep result classification key: 'bad', 'ok', or 'great'."
+        },
+        "unmeasurableSleepSeconds": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "description": "Duration in seconds of sleep that could not be classified into deep, light, REM, or awake levels.",
+          "format": "int32"
+        },
+        "deepSleepSeconds": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "description": "Duration in seconds spent in deep sleep.",
+          "format": "int32"
+        },
+        "lightSleepSeconds": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "description": "Duration in seconds spent in light sleep.",
+          "format": "int32"
+        },
+        "remSleepSeconds": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "description": "Duration in seconds spent in REM sleep.",
+          "format": "int32"
+        },
+        "awakeSleepSeconds": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "description": "Duration in seconds spent awake during the sleep window.",
+          "format": "int32"
+        },
+        "deviceRemCapable": {
+          "type": [
+            "boolean",
+            "null"
+          ],
+          "description": "Whether the device used to capture this sleep is capable of detecting REM sleep."
+        },
+        "sleepFromDevice": {
+          "type": [
+            "boolean",
+            "null"
+          ],
+          "description": "Whether the sleep window/levels were computed by the device's sleep algorithm."
+        },
+        "averageSpO2Value": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "format": "double"
+        },
+        "lowestSpO2Value": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "int32"
+        },
+        "highestSpO2Value": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "int32"
+        },
+        "numberOfEventsBelowThreshold": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "description": "Number of SpO2 readings that fell below the configured alert threshold (spo2Threshold) during sleep.",
+          "format": "int32"
+        },
+        "averageSpO2HRSleep": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "format": "double"
+        },
+        "spo2Threshold": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "description": "SpO2 percentage alert threshold configured on the device.",
+          "format": "int32"
+        },
+        "averageRespirationValue": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "format": "double"
+        },
+        "lowestRespirationValue": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "format": "float"
+        },
+        "highestRespirationValue": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "format": "float"
+        },
+        "awakeCount": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "description": "Number of times the user woke up during the sleep window.",
+          "format": "int32"
+        },
+        "avgSleepStress": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "format": "double"
+        },
+        "ageGroup": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Age group of the user."
+        },
+        "avgHeartRate": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "format": "double"
+        },
+        "sleepScoreFeedback": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Feedback categorization of the sleep score."
+        },
+        "sleepScoreInsight": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Insight categorization associated with the sleep score."
+        },
+        "sleepScorePersonalizedInsight": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Personalized insight associated with the sleep score."
+        },
+        "sleepScores": {
+          "type": [
+            "object",
+            "null"
+          ],
+          "additionalProperties": {
+            "$ref": "#/$defs/SleepScoreItem"
+          }
+        },
+        "userNote": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Free-form note entered by the user for this sleep."
+        },
+        "kidSleepNote": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Free-form note entered by a parent/guardian for a child's sleep."
+        },
+        "sleepVersion": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "int32"
+        },
+        "sleepNeed": {
+          "description": "Sleep need information for the current night.",
+          "allOf": [
+            {
+              "$ref": "#/$defs/SleepNeedDTO"
+            }
+          ]
+        },
+        "nextSleepNeed": {
+          "description": "Sleep need information for the upcoming night.",
+          "allOf": [
+            {
+              "$ref": "#/$defs/SleepNeedDTO"
+            }
+          ]
+        },
+        "dailyNapDTOS": {
+          "type": [
+            "array",
+            "null"
+          ],
+          "description": "List of naps recorded on this calendar date.",
+          "items": {
+            "$ref": "#/$defs/DailyNapDTO"
+          }
+        },
+        "breathingDisruptionSeverity": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Severity of breathing disruptions detected during sleep: NONE, LOW, MEDIUM, HIGH, or UNMEASURABLE."
+        },
+        "sleepAlignment": {
+          "description": "Sleep alignment (optimal sleep window) information for this sleep.",
+          "allOf": [
+            {
+              "$ref": "#/$defs/SleepAlignmentDto"
+            }
+          ]
+        }
+      }
+    },
+    "SleepAlignmentDto": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "properties": {
+        "userId": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "int64"
+        },
+        "calendarDate": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "date"
+        },
+        "deviceId": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "int64"
+        },
+        "isPreferredActivityTracker": {
+          "type": [
+            "boolean",
+            "null"
+          ],
+          "description": "Whether the device used is the user's primary wearable."
+        },
+        "sleepNeedBaselineMins": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "description": "Duration in minutes of the rhythm sleep window.",
+          "format": "int32"
+        },
+        "optimalSleepWindowStartMins": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "description": "Start of the optimal sleep window, specified as signed minutes since midnight",
+          "format": "int32"
+        },
+        "optimalSleepWindowEndMins": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "description": "End of the optimal sleep window, specified as signed minutes since midnight",
+          "format": "int32"
+        },
+        "status": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Status Sleep Alignment feedback."
+        },
+        "optimalSleepWindowMidpointMins": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "description": "Midpoint of the optimal sleep window, specified as signed minutes since midnight.",
+          "format": "int32"
+        },
+        "lastSleepMidpointMins": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "description": "Midpoint of the last sleep window, specified as signed minutes since midnight.",
+          "format": "int32"
+        }
+      },
+      "description": "DTO for Sleep Alignment. Also known as the Optimal Sleep Window."
+    },
+    "SleepNeedDTO": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "description": "Sleep need information.",
+      "properties": {
+        "userProfilePk": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "int64"
+        },
+        "calendarDate": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "date"
+        },
+        "deviceId": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "int64"
+        },
+        "timestampGmt": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "date-time"
+        },
+        "baseline": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "description": "Baseline sleep need.",
+          "format": "int32"
+        },
+        "actual": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "description": "Actual/recommended sleep need.",
+          "format": "int32"
+        },
+        "feedback": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "trainingFeedback": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Numeric code describing feedback relating recent training load to the sleep need."
+        },
+        "sleepHistoryAdjustment": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Numeric code describing the adjustment applied to the baseline sleep need based on recent sleep history."
+        },
+        "hrvAdjustment": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Numeric code describing the adjustment applied to the baseline sleep need based on HRV status."
+        },
+        "napAdjustment": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Numeric code describing the adjustment applied to the baseline sleep need based on naps taken."
+        },
+        "displayedForTheDay": {
+          "type": [
+            "boolean",
+            "null"
+          ],
+          "description": "Whether this sleep need value has already been displayed to the user for the day."
+        },
+        "recommendedBedtimeStartMins": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "description": "Start of the recommended bedtime range, in minutes since midnight",
+          "format": "int32"
+        },
+        "recommendedBedtimeEndMins": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "description": "End of the recommended bedtime range, in minutes since midnight",
+          "format": "int32"
+        },
+        "preferredActivityTracker": {
+          "type": [
+            "boolean",
+            "null"
+          ],
+          "description": "Whether the device used is the user's preferred activity tracker."
+        }
+      }
+    },
+    "SleepScoreItem": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "properties": {
+        "value": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "description": "Numeric value, 0-100, of this sleep score component.",
+          "format": "int32"
+        },
+        "qualifierKey": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Qualitative label for the score (EXCELLENT, GOOD, FAIR, POOR, or INVALID)."
+        },
+        "optimalStart": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "description": "Lower bound of the optimal range for this score component.",
+          "format": "double"
+        },
+        "optimalEnd": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "description": "Upper bound of the optimal range for this score component.",
+          "format": "double"
+        },
+        "idealStartInSeconds": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "description": "Lower bound of the optimal range for this score component, in seconds. Only applicable for the light, deep, and REM components.",
+          "format": "double"
+        },
+        "idealEndInSeconds": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "description": "Upper bound of the optimal range for this score component, in seconds. Only applicable for the light, deep, and REM components.",
+          "format": "double"
+        }
+      }
+    }
+  }
+}

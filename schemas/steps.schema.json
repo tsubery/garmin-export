@@ -1,0 +1,59 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "garmin-export steps",
+  "description": "Daily steps, distance, goal",
+  "anyOf": [
+    {
+      "$ref": "#/$defs/StepsDailyStatDTO"
+    },
+    {
+      "type": [
+        "array"
+      ],
+      "items": {
+        "$ref": "#/$defs/StepsDailyStatDTO"
+      }
+    }
+  ],
+  "$defs": {
+    "StepsDailyStatDTO": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "properties": {
+        "calendarDate": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "date"
+        },
+        "totalSteps": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "int32",
+          "description": "Total steps taken for the day"
+        },
+        "totalDistance": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "int32",
+          "description": "Total step distance in meters"
+        },
+        "stepGoal": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "int32",
+          "description": "User's step goal for the day"
+        }
+      }
+    }
+  }
+}

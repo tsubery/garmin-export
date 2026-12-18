@@ -1,0 +1,124 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "garmin-export hrv",
+  "description": "Nightly HRV summary and baseline",
+  "anyOf": [
+    {
+      "$ref": "#/$defs/HrvSummaryDTO"
+    },
+    {
+      "type": [
+        "array"
+      ],
+      "items": {
+        "$ref": "#/$defs/HrvSummaryDTO"
+      }
+    }
+  ],
+  "$defs": {
+    "BaselineScoreDTO": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "description": "HRV baseline information",
+      "properties": {
+        "lowUpper": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "int32",
+          "description": "Upper bound of the 'LOW' HRV range"
+        },
+        "balancedLow": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "int32",
+          "description": "Lower bound of the 'BALANCED' HRV range"
+        },
+        "balancedUpper": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "int32",
+          "description": "Upper bound of the 'BALANCED' HRV range"
+        },
+        "markerValue": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "format": "float",
+          "description": "Marker value used to mark where the current HRV weekly average falls within the applicable status range"
+        }
+      }
+    },
+    "HrvSummaryDTO": {
+      "description": "Overnight HRV summary data",
+      "type": [
+        "object",
+        "null"
+      ],
+      "properties": {
+        "calendarDate": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "simple date in the YYYY-MM-DD format"
+        },
+        "weeklyAvg": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "int32",
+          "description": "average HRV value for the last 7 days"
+        },
+        "lastNightAvg": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "int32",
+          "description": "average overnight HRV value"
+        },
+        "lastNight5MinHigh": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "int32",
+          "description": "highest overnight average HRV value over a 5-minute period"
+        },
+        "baseline": {
+          "$ref": "#/$defs/BaselineScoreDTO"
+        },
+        "status": {
+          "description": "HRV status",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "feedbackPhrase": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "createTimeStamp": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "iso 8601 timestamp without GMT offset or 'Z' indicator!"
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,253 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "garmin-export profile/weight-goals",
+  "description": "Current weight goals, overwritten on every run",
+  "$ref": "#/$defs/UserGoalsRangeDTO",
+  "$defs": {
+    "ConnectDate": {
+      "description": "Garmin ConnectDate, serialized as a string or number",
+      "anyOf": [
+        {
+          "type": [
+            "string",
+            "number",
+            "null"
+          ]
+        },
+        {
+          "type": [
+            "object",
+            "null"
+          ],
+          "properties": {
+            "date": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "format": "date-time",
+              "description": "UTC date-time representation."
+            },
+            "localDate": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "format": "date",
+              "description": "User-local calendar date."
+            }
+          }
+        }
+      ]
+    },
+    "ConnectTimestamp": {
+      "description": "Garmin ConnectTimestamp, serialized as a string or number",
+      "anyOf": [
+        {
+          "type": [
+            "string",
+            "number",
+            "null"
+          ]
+        },
+        {
+          "type": [
+            "object",
+            "null"
+          ],
+          "properties": {
+            "date": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "format": "date-time",
+              "description": "UTC timestamp."
+            },
+            "localDate": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "format": "date",
+              "description": "User-local calendar date corresponding to the timestamp."
+            }
+          }
+        }
+      ]
+    },
+    "UserGoalDTO": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "properties": {
+        "userGoalCategory": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Category or source of the weight goal."
+        },
+        "userGoalType": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Goal metric. This endpoint returns weight goals measured in grams."
+        },
+        "startDate": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/ConnectDate"
+            }
+          ],
+          "description": "Date on which the goal becomes effective."
+        },
+        "endDate": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/ConnectDate"
+            }
+          ],
+          "description": "Date on which the goal ceases to be effective, when present."
+        },
+        "goalName": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Display name of the goal."
+        },
+        "goalValue": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "format": "double",
+          "description": "Target weight in grams."
+        },
+        "updateDate": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/ConnectDate"
+            }
+          ],
+          "description": "Date and time when the goal was last updated."
+        },
+        "createDate": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/ConnectTimestamp"
+            }
+          ],
+          "description": "Date and time when the goal was created."
+        },
+        "trackingPeriodType": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Period over which the goal is tracked."
+        }
+      }
+    },
+    "UserGoalHighLowRangeDTO": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "properties": {
+        "userGoalCategory": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Category or source of the weight goal range."
+        },
+        "userGoalType": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Goal metric. This endpoint returns weight goal ranges measured in grams."
+        },
+        "startDate": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/ConnectDate"
+            }
+          ],
+          "description": "Start date of the weight goal range."
+        },
+        "endDate": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/ConnectDate"
+            }
+          ],
+          "description": "End date of the weight goal range."
+        },
+        "lowWeightGoalInGrams": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "format": "double",
+          "description": "Lower weight target in grams."
+        },
+        "highWeightGoalInGrams": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "format": "double",
+          "description": "Upper weight target in grams."
+        },
+        "weekNum": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "int32",
+          "description": "Week number when the range belongs to a sequential plan."
+        },
+        "trackingPeriodType": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Period over which the goal range is tracked."
+        }
+      }
+    },
+    "UserGoalsRangeDTO": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "properties": {
+        "userGoals": {
+          "description": "Individual effective weight goal records.",
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "$ref": "#/$defs/UserGoalDTO"
+          }
+        },
+        "userGoalRanges": {
+          "description": "Effective low/high weight goal ranges.",
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "$ref": "#/$defs/UserGoalHighLowRangeDTO"
+          }
+        }
+      }
+    }
+  }
+}

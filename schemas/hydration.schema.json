@@ -1,0 +1,51 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "garmin-export hydration",
+  "description": "Daily hydration intake and goal",
+  "anyOf": [
+    {
+      "$ref": "#/$defs/UserDailyHydrationDTO"
+    },
+    {
+      "type": [
+        "array"
+      ],
+      "items": {
+        "$ref": "#/$defs/UserDailyHydrationDTO"
+      }
+    }
+  ],
+  "$defs": {
+    "UserDailyHydrationDTO": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "properties": {
+        "calendarDate": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "date"
+        },
+        "valueInML": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "format": "double",
+          "description": "The amount of hydration consumed for the day, in milliliters."
+        },
+        "goalInML": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "format": "double",
+          "description": "The user's hydration goal for the day, in milliliters."
+        }
+      }
+    }
+  }
+}

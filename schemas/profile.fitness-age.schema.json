@@ -1,0 +1,156 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "garmin-export profile/fitness-age",
+  "description": "Current fitness age, overwritten on every run",
+  "type": [
+    "array",
+    "null"
+  ],
+  "items": {
+    "$ref": "#/$defs/FitnessAgeDTO"
+  },
+  "$defs": {
+    "FitnessAgeComponent": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "properties": {
+        "value": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "description": "The current value of the component."
+        },
+        "targetValue": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "description": "The target value of the component that would result in the best possible Fitness Age."
+        },
+        "improvementValue": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "description": "The difference between the current value and the target value."
+        },
+        "potentialAge": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "description": "Potential Fitness Age if the user were to achieve the target value for this component."
+        },
+        "priority": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "description": "The relative priority of this component."
+        },
+        "stale": {
+          "type": [
+            "boolean",
+            "null"
+          ],
+          "description": "Whether the data in this component is considered stale. Stale data means it has not been updated recently and may not reflect the user's current state."
+        },
+        "staleInputs": {
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "description": "List of stale data inputs."
+        },
+        "lastMeasurementDate": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Last date when the component was measured."
+        },
+        "numOfWeeksForIm": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "int32",
+          "description": "Number of weeks of Intensity Minutes data that was used to calculate Vigorous Days or Vigorous Weeks component."
+        }
+      }
+    },
+    "FitnessAgeDTO": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "properties": {
+        "chronologicalAge": {
+          "description": "The user's actual age.",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "int32"
+        },
+        "fitnessAge": {
+          "description": "The user's calculated Fitness Age.",
+          "type": [
+            "number",
+            "null"
+          ],
+          "format": "double"
+        },
+        "achievableFitnessAge": {
+          "description": "The achievable Fitness Age for the user.",
+          "type": [
+            "number",
+            "null"
+          ],
+          "format": "double"
+        },
+        "previousFitnessAge": {
+          "description": "Previous Fitness Age for the user.",
+          "type": [
+            "number",
+            "null"
+          ],
+          "format": "double"
+        },
+        "components": {
+          "description": "Details on the components that contributed to the user's Fitness Age. Components include Vigorous Days, Vigorous Minutes, Resting Heart Rate, BMI/Body Fat Percentage.",
+          "type": [
+            "object",
+            "null"
+          ],
+          "additionalProperties": {
+            "$ref": "#/$defs/FitnessAgeComponent"
+          }
+        },
+        "lastUpdated": {
+          "description": "The timestamp when the Fitness Age information was last updated.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "invalidReason": {
+          "description": "If there is no Fitness Age available, the reason why it is missing will be provided.",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    }
+  }
+}

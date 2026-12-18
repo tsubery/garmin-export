@@ -1,0 +1,201 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "garmin-export activity-workouts",
+  "description": "Workouts followed during an activity, only when there are any",
+  "type": [
+    "array",
+    "null"
+  ],
+  "items": {
+    "$ref": "#/$defs/ActivityWorkoutDTO"
+  },
+  "$defs": {
+    "ActivityWorkoutDTO": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "properties": {
+        "index": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "int32"
+        },
+        "workoutName": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Name of the workout performed during the activity."
+        },
+        "timeCreated": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "ISO 8601 timestamp in UTC, represented without a GMT offset or trailing 'Z'"
+        },
+        "sport": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Sport the workout is intended for, such as RUNNING, CYCLING, or SWIMMING."
+        },
+        "manufacturer": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Manufacturer associated with the workout, such as GARMIN."
+        },
+        "multisportSet": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "description": "If the value is in the closed range 0-99, then a multisport transition reset should be performed in between the legs (record a multisport activity).\n If the value is in the closed range 100-254, then the legs (sessions) should be performed as separate workouts (2 separate activities but still back-to-back).\n If the value is 255 - the workouts were not intended to be grouped (2 separate activities recorded some time on the same day, but not necessarily back to back)",
+          "format": "int32"
+        },
+        "steps": {
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "$ref": "#/$defs/WorkoutStepDTO"
+          }
+        },
+        "workoutPhrase": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Identifier for the adaptive coaching message associated with the workout, describing its training focus or recommendation context."
+        }
+      }
+    },
+    "WorkoutStepDTO": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "description": "An individual step or repeat instruction in the activity's structured workout. Describes when the step ends, its training target, and optional exercise details. Numeric duration and target values must be interpreted together with their type identifiers.",
+      "properties": {
+        "stepIndex": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "description": "Zero-based index identifying the step within the workout. Repeat instructions use these indices to identify the step to return to.",
+          "format": "int32"
+        },
+        "name": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Name of the workout step, when supplied. May be null or blank."
+        },
+        "intensity": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Role or effort classification of the step, such as ACTIVE, WARMUP, COOLDOWN, REST, or RECOVERY."
+        },
+        "durationType": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Condition that ends the step, such as TIME, DISTANCE, REPS, HR_LESS_THAN, HR_GREATER_THAN, OPEN for no fixed duration, and REPEAT_UNTIL_STEPS_CMPLT for a repeat group."
+        },
+        "durationValue": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "description": "Value for the step's end condition: seconds for TIME, meters for DISTANCE, or repetition count for REPS. For repeat instructions, this is the stepIndex to return to, not elapsed time. Heart-rate thresholds use percentage of maximum heart rate or bpm + 100; power thresholds use percentage of functional threshold power (FTP) or watts + 1000.",
+          "format": "double"
+        },
+        "targetType": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Training target for the step, returned as an uppercase identifier such as HEART_RATE, SPEED, CADENCE, POWER, or SWIM_STROKE. OPEN indicates no specific target. Repeat instructions are interpreted using durationType instead."
+        },
+        "targetValue": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "description": "Target selector whose meaning depends on the step type. For speed, heart-rate, cadence, or power zones, 0 selects a custom range defined by targetValueLow and targetValueHigh; a nonzero value selects a zone. For REPEAT_UNTIL_STEPS_CMPLT, this is the repeat count; other repeat types use it as their stopping threshold, such as seconds for REPEAT_UNTIL_TIME or meters for REPEAT_UNTIL_DISTANCE.",
+          "format": "double"
+        },
+        "targetValueLow": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "description": "Lower bound of a custom target range. Speed is in meters per second. Heart rate uses percentage of maximum heart rate or bpm + 100 (250 means 150 bpm). Power uses percentage of FTP or watts + 1000. Cadence is in revolutions per minute, or steps per minute for running workouts.",
+          "format": "double"
+        },
+        "targetValueHigh": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "description": "Upper bound of a custom target range, using the same units and encoding as targetValueLow. For a heart-rate target, 270 represents 170 bpm.",
+          "format": "double"
+        },
+        "notes": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Free-text instructions or notes associated with the step."
+        },
+        "equipmentType": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Equipment associated with the step, returned as an uppercase identifier such as NONE, SWIM_FINS, SWIM_KICKBOARD, or SWIM_PULL_BUOY."
+        },
+        "exerciseCategory": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Exercise category associated with the step, returned as an uppercase identifier such as BENCH_PRESS. Used with exerciseName to identify a specific exercise."
+        },
+        "exerciseName": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Specific exercise within exerciseCategory, returned as an uppercase identifier rather than localized display text."
+        },
+        "exerciseWeightValue": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "description": "Exercise weight, in kilograms, when available. The numeric value remains in kilograms regardless of weightDisplayUnit.",
+          "format": "double"
+        },
+        "weightDisplayUnit": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Preferred unit for displaying exerciseWeightValue, returned as an uppercase identifier such as KILOGRAM or POUND. Does not change the unit of the returned numeric weight."
+        }
+      }
+    }
+  }
+}

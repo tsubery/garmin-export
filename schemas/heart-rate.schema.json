@@ -1,0 +1,212 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "garmin-export heart-rate",
+  "description": "Intraday heart rate (one request per day)",
+  "$ref": "#/$defs/DailyHeartRateDTO",
+  "$defs": {
+    "ConnectDate": {
+      "description": "Garmin ConnectDate, serialized as a string or number",
+      "anyOf": [
+        {
+          "type": [
+            "string",
+            "number",
+            "null"
+          ]
+        },
+        {
+          "type": [
+            "object",
+            "null"
+          ],
+          "properties": {
+            "date": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "format": "date-time",
+              "description": "UTC date-time representation."
+            },
+            "localDate": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "format": "date",
+              "description": "User-local calendar date."
+            }
+          }
+        }
+      ]
+    },
+    "ConnectTimestamp": {
+      "description": "Garmin ConnectTimestamp, serialized as a string or number",
+      "anyOf": [
+        {
+          "type": [
+            "string",
+            "number",
+            "null"
+          ]
+        },
+        {
+          "type": [
+            "object",
+            "null"
+          ],
+          "properties": {
+            "date": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "format": "date-time",
+              "description": "UTC timestamp."
+            },
+            "localDate": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "format": "date",
+              "description": "User-local calendar date corresponding to the timestamp."
+            }
+          }
+        }
+      ]
+    },
+    "DailyHeartRateDTO": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "properties": {
+        "userProfilePK": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "int64"
+        },
+        "calendarDate": {
+          "$ref": "#/$defs/ConnectDate"
+        },
+        "startTimestampGMT": {
+          "$ref": "#/$defs/ConnectTimestamp"
+        },
+        "endTimestampGMT": {
+          "$ref": "#/$defs/ConnectTimestamp"
+        },
+        "startTimestampLocal": {
+          "$ref": "#/$defs/ConnectTimestamp"
+        },
+        "endTimestampLocal": {
+          "$ref": "#/$defs/ConnectTimestamp"
+        },
+        "maxHeartRate": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "int32"
+        },
+        "minHeartRate": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "int32"
+        },
+        "restingHeartRate": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "int32"
+        },
+        "lastSevenDaysAvgRestingHeartRate": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "int32"
+        },
+        "abnormalHrThresholdValue": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "description": "High heart rate threshold, above which readings are flagged as abnormal.",
+          "format": "int32"
+        },
+        "lowAbnormalHrThresholdValue": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "description": "Low heart rate threshold, below which readings are flagged as abnormal.",
+          "format": "int32"
+        },
+        "abnormalHRValuesArray": {
+          "type": [
+            "array",
+            "null"
+          ],
+          "description": "Raw heart rate readings flagged as abnormal (above/below the configured thresholds).",
+          "items": {
+            "type": [
+              "array",
+              "null"
+            ],
+            "items": {}
+          }
+        },
+        "heartRateValueDescriptors": {
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "$ref": "#/$defs/HeartRateValueDescriptorDTO"
+          }
+        },
+        "heartRateValues": {
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "type": [
+              "array",
+              "null"
+            ],
+            "items": {}
+          }
+        }
+      }
+    },
+    "HeartRateValueDescriptorDTO": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "properties": {
+        "index": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "int32"
+        },
+        "key": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Name of the column described: timestamp or heartrate."
+        }
+      }
+    }
+  }
+}

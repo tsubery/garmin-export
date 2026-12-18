@@ -1,0 +1,108 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "garmin-export profile/heart-rate-zones",
+  "description": "Current heart rate zones, overwritten on every run",
+  "type": [
+    "array",
+    "null"
+  ],
+  "items": {
+    "$ref": "#/$defs/HeartRateZonesDTO"
+  },
+  "$defs": {
+    "HeartRateZonesDTO": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "description": "Heart rate zone configuration for a sport.",
+      "properties": {
+        "trainingMethod": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Training method used to calculate the heart rate zones."
+        },
+        "restingHeartRateUsed": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "int32",
+          "description": "Resting heart rate used to calculate the zones."
+        },
+        "lactateThresholdHeartRateUsed": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "int32",
+          "description": "Lactate threshold heart rate used to calculate the zones."
+        },
+        "zone1Floor": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "int32",
+          "description": "Lower boundary of heart rate zone 1."
+        },
+        "zone2Floor": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "int32",
+          "description": "Lower boundary of heart rate zone 2."
+        },
+        "zone3Floor": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "int32",
+          "description": "Lower boundary of heart rate zone 3."
+        },
+        "zone4Floor": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "int32",
+          "description": "Lower boundary of heart rate zone 4."
+        },
+        "zone5Floor": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "int32",
+          "description": "Lower boundary of heart rate zone 5."
+        },
+        "maxHeartRateUsed": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "int32",
+          "description": "Maximum heart rate used to calculate the zones."
+        },
+        "restingHrAutoUpdateUsed": {
+          "type": [
+            "boolean",
+            "null"
+          ],
+          "description": "Indicates whether the resting heart rate is automatically updated."
+        },
+        "sport": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Sport for which the heart rate zones are configured."
+        }
+      }
+    }
+  }
+}

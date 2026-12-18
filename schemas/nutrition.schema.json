@@ -1,0 +1,775 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "garmin-export nutrition",
+  "description": "Food logs and nutrition goals (one request per day)",
+  "$ref": "#/$defs/DailyNutritionSummaryDTO",
+  "$defs": {
+    "DailyNutritionSummaryDTO": {
+      "description": "Summary of goals, nutrients consumed, and discrete events by a user on a given day.",
+      "properties": {
+        "dailyNutritionContent": {
+          "$ref": "#/$defs/ThinNutritionContentDTO"
+        },
+        "dailyNutritionGoals": {
+          "$ref": "#/$defs/NutritionGoalsDTO"
+        },
+        "dayEndTime": {
+          "$ref": "#/$defs/LocalTime"
+        },
+        "dayStartTime": {
+          "$ref": "#/$defs/LocalTime"
+        },
+        "loggedFoodsWithServingSizes": {
+          "description": "Unique logged foods details with all available serving sizes. Favorite flag won't be correctly populated in this context.",
+          "items": {
+            "$ref": "#/$defs/FoodDTO"
+          },
+          "type": [
+            "array",
+            "null"
+          ]
+        },
+        "mealDate": {
+          "description": "simple date in the YYYY-MM-DD format",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "mealDetails": {
+          "description": "Meal-by-meal breakdown of calories and other nutrients consumed by the user on the given date. This list contains only enabled meals on the given date.",
+          "items": {
+            "$ref": "#/$defs/MealDetailsDTO"
+          },
+          "type": [
+            "array",
+            "null"
+          ]
+        }
+      },
+      "type": [
+        "object",
+        "null"
+      ]
+    },
+    "FoodDTO": {
+      "description": " A serving of food as defined by a nutrition partner/user-created food(custom food).",
+      "properties": {
+        "foodImages": {
+          "description": "Partner-provided food images in various sizes.",
+          "items": {
+            "$ref": "#/$defs/FoodImageDTO"
+          },
+          "type": [
+            "array",
+            "null"
+          ]
+        },
+        "foodMetaData": {
+          "$ref": "#/$defs/FoodMetadataDTO"
+        },
+        "isFavorite": {
+          "description": "Indicates if the food is marked as favorite by the user.",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "nutritionContents": {
+          "description": "Nutrition content (calories, carbs, fats, proteins, etc.) for this food.",
+          "items": {
+            "$ref": "#/$defs/NutritionContentDTO"
+          },
+          "type": [
+            "array",
+            "null"
+          ]
+        }
+      },
+      "type": [
+        "object",
+        "null"
+      ]
+    },
+    "FoodImageDTO": {
+      "description": "Represents an image of a food item in a specific size.",
+      "properties": {
+        "imageType": {
+          "description": "Type of the image (e.g., 0 for default)",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "imageUrl": {
+          "description": "URL of the food image",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "type": [
+        "object",
+        "null"
+      ]
+    },
+    "FoodMetadataDTO": {
+      "description": "Metadata for food items.",
+      "properties": {
+        "brandName": {
+          "description": "Brand name for this food.",
+          "maxLength": 150,
+          "minLength": 1,
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "customFoodType": {
+          "description": "The custom food type identifier. FOOD or RECIPE ",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "foodId": {
+          "description": "Unique identifier for this food as defined by the system.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "foodImageUrl": {
+          "deprecated": true,
+          "description": "URL to get image of the food from the client.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "foodName": {
+          "description": "Nutrition content (calories, carbs, fats, proteins, etc.) for this food for various serving size.",
+          "maxLength": 150,
+          "minLength": 1,
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "foodType": {
+          "description": "Type of the food Generic or Brand. Only populated for food from FatSecret data source.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "imageUuid": {
+          "description": "Image UUID for the food.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "languageCode": {
+          "description": "Language Code for this food.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "regionCode": {
+          "description": "Region Code for this food.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "source": {
+          "description": "Source for this food.",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "type": [
+        "object",
+        "null"
+      ]
+    },
+    "LocalTime": {
+      "description": "The ending time of the period this meal occupies every day. Some meals might not have set time periods, so this value may be null. If set, the value must be in 24h format and should only include hours and minutes and have no date component. If any time unit smaller than minutes is included, it will be truncated.",
+      "anyOf": [
+        {
+          "type": [
+            "string",
+            "number",
+            "null"
+          ]
+        },
+        {
+          "properties": {
+            "hour": {
+              "format": "int32",
+              "type": [
+                "integer",
+                "null"
+              ]
+            },
+            "minute": {
+              "format": "int32",
+              "type": [
+                "integer",
+                "null"
+              ]
+            },
+            "nano": {
+              "format": "int32",
+              "type": [
+                "integer",
+                "null"
+              ]
+            },
+            "second": {
+              "format": "int32",
+              "type": [
+                "integer",
+                "null"
+              ]
+            }
+          },
+          "type": [
+            "object",
+            "null"
+          ]
+        }
+      ]
+    },
+    "LoggedFoodDTO": {
+      "description": "Logged food details.",
+      "properties": {
+        "customMealId": {
+          "description": "Custom Meal Id associated (if any) with the food.",
+          "format": "int64",
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "foodImages": {
+          "description": "Partner-provided food images in various sizes.",
+          "items": {
+            "$ref": "#/$defs/FoodImageDTO"
+          },
+          "type": [
+            "array",
+            "null"
+          ]
+        },
+        "foodInactive": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "foodMetaData": {
+          "$ref": "#/$defs/FoodMetadataDTO"
+        },
+        "id": {
+          "description": "Unique identifier for the custom meal item",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "isFavorite": {
+          "description": "Whether the food is favorited by the user.",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "logCategory": {
+          "description": "Category of the log event, representing the type of food log action. Possible values: REGULAR_LOG, QUICK_ADD, IMAGE_RECOGNITION, BARCODE etc.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "logId": {
+          "description": "Unique identifier (UUID) for the food log this event belongs to.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "logSource": {
+          "description": "Source for this food event.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "logTimestamp": {
+          "description": "Timestamp for the initiation/firing of this event; always given as an ISO-8601 timestamp and in the UTC timezone. This timestamp does not need to match the mealDate for this event, as users can update food logs for past and future dates.",
+          "format": "date-time",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "mealDateTimeWithOffset": {
+          "description": "Time (with date and timezone offset) user picked when user logged the food.",
+          "format": "date-time",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "mealId": {
+          "description": "ID of the meal for which this food was logged.",
+          "format": "int64",
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "mealTime": {
+          "description": "Time (just to the hour as of now) user picked when user logged the food.",
+          "format": "time",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "nutritionContent": {
+          "$ref": "#/$defs/NutritionContentDTO"
+        },
+        "servingQty": {
+          "description": "The number of servings being added/removed.\n\nThis is NOT the serving size; the given food in each event represents a single serving, regardless of how that serving is defined/measured for that specific food. This field is simply a multiplier to the nutrition content of that serving.",
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "type": {
+          "description": "Type of consumable; FOOD or RECIPE",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "type": [
+        "object",
+        "null"
+      ]
+    },
+    "MealDTO": {
+      "description": "Defines a meal (e.g.: breakfast, lunch, dinner, etc.).",
+      "properties": {
+        "defaultMealName": {
+          "description": "This is the default name for each meal. Some meals might have their name changed, this allows you to get it's original name.This will ONLY be populated for the GET meals/{date}, PUT meals/{date}, GET meals/range, and GET metadata endpoint",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "displayOrder": {
+          "description": "Used to define sort ordering for meal lists; lower numbers will appear earlier, with ties being resolved by sorting alphabetically using the mealName. Meals with no sortIndex will be shown last.",
+          "format": "int32",
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "endTime": {
+          "$ref": "#/$defs/LocalTime"
+        },
+        "goals": {
+          "$ref": "#/$defs/NutritionGoalsDTO"
+        },
+        "mealId": {
+          "description": "Meal ID representing unique Id.",
+          "format": "int64",
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "mealIndex": {
+          "description": "The index of this meal within the complete list of meals belonging to the current user. The index should remain the same over the lifespan of the meal, and this value should be unique across meals belonging to one user. For default meals, this value will be 1 for BREAKFAST, 2 for LUNCH, 3 for DINNER, and 4 for SNACKS. If a user was given the ability to rename their meals and decided to flip the names of their BREAKFAST and LUNCH meals, the mealIndex value would remain the same.",
+          "format": "int32",
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "mealName": {
+          "description": "Human-readable name for this meal.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "startTime": {
+          "$ref": "#/$defs/LocalTime"
+        },
+        "translated": {
+          "description": "A flag that indicates whether the meal name has been translated.",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        }
+      },
+      "type": [
+        "object",
+        "null"
+      ]
+    },
+    "MealDetailsDTO": {
+      "description": "Summary of nutrients consumed by a user during a given meal on some date.",
+      "properties": {
+        "loggedFoods": {
+          "description": "Foods for this meal time have been logged",
+          "items": {
+            "$ref": "#/$defs/LoggedFoodDTO"
+          },
+          "type": [
+            "array",
+            "null"
+          ]
+        },
+        "meal": {
+          "$ref": "#/$defs/MealDTO"
+        },
+        "mealNutritionContent": {
+          "$ref": "#/$defs/ThinNutritionContentDTO"
+        },
+        "mealNutritionGoals": {
+          "$ref": "#/$defs/NutritionGoalsDTO"
+        }
+      },
+      "type": [
+        "object",
+        "null"
+      ]
+    },
+    "NutritionContentDTO": {
+      "description": "Wrapper containing all nutrition contents tracked by a particular food, meal, or date.",
+      "properties": {
+        "addedSugars": {
+          "description": "Total added sugars; given in grams (g).",
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "calcium": {
+          "description": "Calcium; given in milligrams (mg).",
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "calories": {
+          "description": "Calories/energy; given in kilocalories (kilocalorie/kcal; i.e.: 4.184 kJ per kcal).",
+          "format": "int32",
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "carbs": {
+          "description": "Total carbohydrates; given in grams (g).",
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "cholesterol": {
+          "description": "Cholesterol; given in milligrams (mg).",
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "fat": {
+          "description": "Total fat; given in grams (g).",
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "fiber": {
+          "description": "Dietary fiber; given in grams (g).",
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "iron": {
+          "description": "Iron; given in milligrams (mg).",
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "monounsaturatedFat": {
+          "description": "Monounsaturated fat; given in grams (g).",
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "numberOfUnits": {
+          "description": "Total units.",
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "polyunsaturatedFat": {
+          "description": "Polyunsaturated fat; given in grams (g).",
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "potassium": {
+          "description": "Potassium; given in milligrams (mg).",
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "protein": {
+          "description": "Protein; given in grams (g).",
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "saturatedFat": {
+          "description": "Saturated fat; given in grams (g).",
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "servingId": {
+          "description": "Serving ID representing unique serving for a food.There can be multiple servings for same food.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "servingUnit": {
+          "description": "Serving unit of the food.",
+          "maxLength": 100,
+          "minLength": 1,
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "sodium": {
+          "description": "Sodium; given in milligrams (mg).",
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "sugar": {
+          "description": "Total sugars; given in grams (g).",
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "transFat": {
+          "description": "Trans fat; given in grams (g).",
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "unitHasServing": {
+          "description": "Indicates if the unit has a serving size defined.",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "vitaminA": {
+          "description": "Vitamin A; given in micrograms (mcg).",
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "vitaminC": {
+          "description": "Vitamin C; given in milligrams (mg).",
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "vitaminD": {
+          "description": "Vitamin D; given in micrograms (mcg).",
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ]
+        }
+      },
+      "type": [
+        "object",
+        "null"
+      ]
+    },
+    "NutritionGoalsDTO": {
+      "description": "The portion of the daily nutrition goals that have been allocated.",
+      "properties": {
+        "adjustedCalories": {
+          "description": "Adjusted Daily goal for consumed calories/energy, this includes active calories; given in kilogram calories (kilocalorie/kcal; i.e.: 4.184 kJ per kcal).",
+          "format": "int32",
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "adjustedCarbs": {
+          "description": "Adjusted Daily goal for consumed carbohydrates, this includes additional carbs added to the base carbs goal, proportional to the additional active calories that were added to adjustedCalories; given in grams (g).",
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "adjustedFat": {
+          "description": "Adjusted Daily goal for consumed fat, this includes additional fat added to the base fat goal, proportional to the additional active calories that were added to adjustedCalories; given in grams (g).",
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "adjustedProtein": {
+          "description": "Adjusted Daily goal for consumed protein, this includes additional protein added to the base protein goal, proportional to the additional active calories that were added to adjustedCalories; given in grams (g).",
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "calories": {
+          "description": "Daily goal for consumed calories/energy; given in kilogram calories (kilocalorie/kcal; i.e.: 4.184 kJ per kcal).",
+          "format": "int32",
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "carbs": {
+          "description": "Daily goal for consumed carbohydrates; given in grams (g).",
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "fat": {
+          "description": "Daily goal for consumed fat; given in grams (g).",
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "protein": {
+          "description": "Daily goal for consumed protein; given in grams (g).",
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ]
+        }
+      },
+      "type": [
+        "object",
+        "null"
+      ]
+    },
+    "ThinNutritionContentDTO": {
+      "description": "All-day summary of calories and other nutrients consumed by the user on the given date.",
+      "properties": {
+        "calories": {
+          "description": "Calories/energy; given in kilocalories (kilocalorie/kcal; i.e.: 4.184 kJ per kcal).",
+          "format": "int32",
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "caloriesPercentage": {
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "carbs": {
+          "description": "Total carbohydrates; given in grams (g).",
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "protein": {
+          "description": "Total protein; given in grams (g).",
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "fat": {
+          "description": "Total fat; given in grams (g).",
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ]
+        }
+      },
+      "type": [
+        "object",
+        "null"
+      ]
+    }
+  }
+}

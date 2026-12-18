@@ -1,0 +1,829 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "garmin-export daily-summaries",
+  "description": "Steps, calories, HR, stress, Body Battery, respiration, SpO2 per day",
+  "anyOf": [
+    {
+      "$ref": "#/$defs/UserDailySummaryV2DTO"
+    },
+    {
+      "type": [
+        "array"
+      ],
+      "items": {
+        "$ref": "#/$defs/UserDailySummaryV2DTO"
+      }
+    }
+  ],
+  "$defs": {
+    "BodyBatteryActivityEventV2DTO": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "properties": {
+        "eventType": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "eventStartTimeGmt": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "date-time"
+        },
+        "eventStartTimeLocal": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "date-time"
+        },
+        "bodyBatteryImpact": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "int32"
+        },
+        "feedbackType": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "shortFeedback": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "deviceId": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "int64"
+        },
+        "activityName": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "activityType": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "activityId": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "int64"
+        },
+        "durationInMillis": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "int32"
+        }
+      }
+    },
+    "BodyBatteryDynamicFeedbackEventDTO": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "properties": {
+        "eventTimestampGmt": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "date-time"
+        },
+        "bodyBatteryLevel": {
+          "description": "Body Battery level (0-100).",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "feedbackShortType": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "feedbackLongType": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    },
+    "BodyBatteryV2DTO": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "properties": {
+        "minValue": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "description": "Minimum Body Battery value for the day.",
+          "format": "int32"
+        },
+        "maxValue": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "description": "Maximum Body Battery value for the day.",
+          "format": "int32"
+        },
+        "chargedValue": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "description": "Increase in Body Battery over the day.",
+          "format": "int32"
+        },
+        "drainedValue": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "description": "Decrease in Body Battery over the day.",
+          "format": "int32"
+        },
+        "latestValue": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "description": "Latest Body Battery value.",
+          "format": "int32"
+        },
+        "endOfDayValue": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "description": "Latest Body Battery value prior to sleep.",
+          "format": "int32"
+        },
+        "featureVersion": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "The Body Battery feature version for the user's device."
+        },
+        "dynamicFeedbackEvent": {
+          "$ref": "#/$defs/BodyBatteryDynamicFeedbackEventDTO"
+        },
+        "endOfDayDynamicFeedbackEvent": {
+          "$ref": "#/$defs/BodyBatteryDynamicFeedbackEventDTO"
+        },
+        "activityEvents": {
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "$ref": "#/$defs/BodyBatteryActivityEventV2DTO"
+          }
+        }
+      },
+      "description": "Contains information about body battery. All values are given on a scale 5 to 100. The term \"endOfDay\" in this object refers to the last value before the user's sleep period; in other words, the value at the end of their \"waking day\", not the \"calendar day\"."
+    },
+    "CaloriesV2DTO": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "properties": {
+        "burnedResting": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "description": "Basal metabolic rate (BMR) calories burned for the day.",
+          "format": "int32"
+        },
+        "burnedActive": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "description": "Active calories burned for the day.",
+          "format": "int32"
+        },
+        "burnedTotal": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "description": "Total calories burned for the day.",
+          "format": "int32"
+        },
+        "consumedGoal": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "description": "User goal for daily consumed calories (this can change day-to-day).",
+          "format": "int32"
+        },
+        "consumedValue": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "description": "Calories consumed for the day.",
+          "format": "int32"
+        },
+        "consumedRemaining": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "description": "Remaining calories the user should consume to reach their goal for the day, adjusted upwards for any burned active calories (e.g.: `consumedGoal` - `consumedValue` + `burnedActive`). If negative, the user has already exceeded their goal.",
+          "format": "int32"
+        }
+      },
+      "description": "Contains information about calories burned and consumed."
+    },
+    "HeartRateV2DTO": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "properties": {
+        "minValue": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "description": "Minimum 2-minute average heart rate for the day, or the absolute minimum if no 2-minute average is available.",
+          "format": "int32"
+        },
+        "maxValue": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "description": "Maximum 2-minute average heart rate for the day, or the absolute maximum if no 2-minute average is available.",
+          "format": "int32"
+        },
+        "restingValue": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "description": "Resting heart rate for the day, or the absolute minimum if no resting value is available.",
+          "format": "int32"
+        },
+        "alertCount": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "description": "Number of abnormal heart rate alerts for the day.",
+          "format": "int32"
+        }
+      },
+      "description": "Contains information about heart rate. Values are given in beats-per-minute (BPM)."
+    },
+    "HydrationV2DTO": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "properties": {
+        "goalInMl": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "description": "User's daily hydration goal (this can change day-to-day).",
+          "format": "int32"
+        },
+        "goalInFractionalMl": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "description": "User's daily hydration goal (this can change day-to-day). Due to unique client requirements for converting and displaying hydration goals and values, this value is NOT rounded.",
+          "format": "double"
+        },
+        "consumedInFractionalMl": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "description": "Actual water consumed for the day. Due to unique client requirements for converting and displaying hydration goals and values, this value is NOT rounded.",
+          "format": "double"
+        }
+      },
+      "description": "Contains information about hydration. All values are given in milliliters (ml)."
+    },
+    "IntensityMinutesV2DTO": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "properties": {
+        "goal": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "description": "User's weekly intensity minutes goal.",
+          "format": "int32"
+        },
+        "moderate": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "description": "Moderate intensity minutes for the day.",
+          "format": "int32"
+        },
+        "vigorous": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "description": "Vigorous intensity minutes for the day.",
+          "format": "int32"
+        }
+      },
+      "description": "Contains information about intensity minutes."
+    },
+    "JetLagV2DTO": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "properties": {
+        "tripName": {
+          "description": "Name of the trip associated with jet lag, if applicable.",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    },
+    "MovementV2DTO": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "properties": {
+        "steps": {
+          "$ref": "#/$defs/MovementValueV2DTO"
+        },
+        "pushes": {
+          "$ref": "#/$defs/MovementValueV2DTO"
+        },
+        "floorsAscended": {
+          "$ref": "#/$defs/MovementValueV2DTO"
+        },
+        "floorsDescended": {
+          "$ref": "#/$defs/MovementValueV2DTO"
+        }
+      },
+      "description": "Contains information about movement (i.e.: steps, wheelchair pushes, and floors ascended/descended). Fractional `value`s for floors ascended/descended are resolved by flooring to the nearest lower integer."
+    },
+    "MovementValueV2DTO": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "properties": {
+        "goal": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "description": "User's daily goal for this type of movement.",
+          "format": "int32"
+        },
+        "value": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "description": "Actual value for this type of movement for the day.",
+          "format": "int32"
+        },
+        "distanceInMeters": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "description": "The distance traveled for the day as part of this type of movement. Given in meters.",
+          "format": "double"
+        }
+      },
+      "description": "Contains information about movement (e.g.: steps, wheelchair pushes, floors ascended/descended)."
+    },
+    "PulseOxV2DTO": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "properties": {
+        "avgValue": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "description": "Average pulse ox value for the day.",
+          "format": "int32"
+        },
+        "minValue": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "description": "Minimum pulse ox value for the day.",
+          "format": "int32"
+        },
+        "latestValue": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "description": "Latest pulse ox value for the day.",
+          "format": "int32"
+        },
+        "latestTimestampGmt": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "UTC/GMT timestamp of the latest reading.",
+          "format": "date-time"
+        },
+        "latestTimestampLocal": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "User's local timestamp of the latest reading.",
+          "format": "date-time"
+        },
+        "avgAltitudeInMeters": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "description": "Average monitoring environment altitude for the day. Given as meters above mean sea level.",
+          "format": "double"
+        }
+      },
+      "description": "Contains information about pulse oximetry. All values are given as percentages 0 to 100."
+    },
+    "RespirationV2DTO": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "properties": {
+        "avgValue": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "description": "Average respiration rate for the day.",
+          "format": "int32"
+        },
+        "maxValue": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "description": "Maximum respiration rate for the day.",
+          "format": "int32"
+        },
+        "minValue": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "description": "Minimum respiration rate for the day.",
+          "format": "int32"
+        },
+        "latestValue": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "description": "Latest respiration rate for the day.",
+          "format": "int32"
+        },
+        "latestTimestampGmt": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "UTC/GMT timestamp of the latest reading (no local equivalent is available).",
+          "format": "date-time"
+        },
+        "algorithmVersion": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "description": "Respiration algorithm used.",
+          "format": "int32"
+        }
+      },
+      "description": "Contains information about respiration. All values are given in breaths-per-minute."
+    },
+    "StressV2DTO": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "properties": {
+        "avgLevel": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "description": "Average Garmin stress level.",
+          "format": "int32"
+        },
+        "maxLevel": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "description": "Maximum Garmin stress level.",
+          "format": "int32"
+        },
+        "restProportion": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "description": "Proportion of time spent in rest.",
+          "format": "double"
+        },
+        "activityProportion": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "description": "Proportion of time spent in activity stress.",
+          "format": "double"
+        },
+        "uncategorizedProportion": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "description": "Proportion of time spent in uncategorized stress.",
+          "format": "double"
+        },
+        "lowStressProportion": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "description": "Proportion of time spent in low stress.",
+          "format": "double"
+        },
+        "mediumStressProportion": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "description": "Proportion of time spent in medium stress.",
+          "format": "double"
+        },
+        "highStressProportion": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "description": "Proportion of time spent in high stress.",
+          "format": "double"
+        },
+        "qualifier": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Stress qualifier/descriptor for the day."
+        },
+        "totalDurationInMillis": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "description": "Total duration of stress data.",
+          "format": "int32"
+        },
+        "restDurationInMillis": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "description": "Duration of rest.",
+          "format": "int32"
+        },
+        "activityDurationInMillis": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "description": "Duration of activity stress.",
+          "format": "int32"
+        },
+        "uncategorizedDurationInMillis": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "description": "Duration of uncategorized stress.",
+          "format": "int32"
+        },
+        "lowStressDurationInMillis": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "description": "Duration of low stress.",
+          "format": "int32"
+        },
+        "mediumStressDurationInMillis": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "description": "Duration of medium stress.",
+          "format": "int32"
+        },
+        "highStressDurationInMillis": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "description": "Duration of high stress.",
+          "format": "int32"
+        }
+      },
+      "description": "Contains information about stress. Garmin stress levels are given on a scale of 0 to 100."
+    },
+    "UserDailySummaryV2DTO": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "properties": {
+        "uuid": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "uuid"
+        },
+        "userProfilePk": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "int64"
+        },
+        "calendarDate": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "date"
+        },
+        "source": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "The programmatic source of this summary. Values are case insensitive."
+        },
+        "includesWellnessData": {
+          "type": [
+            "boolean",
+            "null"
+          ],
+          "description": "Whether or not wellness data is reflected in this user daily summary."
+        },
+        "includesActivityData": {
+          "type": [
+            "boolean",
+            "null"
+          ],
+          "description": "Whether or not activity data is reflected in this user daily summary."
+        },
+        "wellnessChronology": {
+          "$ref": "#/$defs/WellnessChronologyV2DTO"
+        },
+        "movement": {
+          "$ref": "#/$defs/MovementV2DTO"
+        },
+        "calories": {
+          "$ref": "#/$defs/CaloriesV2DTO"
+        },
+        "heartRate": {
+          "$ref": "#/$defs/HeartRateV2DTO"
+        },
+        "intensityMinutes": {
+          "$ref": "#/$defs/IntensityMinutesV2DTO"
+        },
+        "stress": {
+          "$ref": "#/$defs/StressV2DTO"
+        },
+        "bodyBattery": {
+          "$ref": "#/$defs/BodyBatteryV2DTO"
+        },
+        "hydration": {
+          "$ref": "#/$defs/HydrationV2DTO"
+        },
+        "respiration": {
+          "$ref": "#/$defs/RespirationV2DTO"
+        },
+        "pulseOx": {
+          "$ref": "#/$defs/PulseOxV2DTO"
+        },
+        "jetLag": {
+          "$ref": "#/$defs/JetLagV2DTO"
+        }
+      },
+      "description": "A user's daily summary. Related fields are grouped together (see each nested object's schema for more details). Unless otherwise noted, the following conventions are observed:\n\n* Dates and timestamps are given as unqualified (no timezone) ISO-8601 strings; durations are given as integer milliseconds.\n* Decimal values are rounded to 2 decimal places.\n"
+    },
+    "WellnessChronologyV2DTO": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "properties": {
+        "startTimestampGmt": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "UTC/GMT timestamp of the first wellness data.",
+          "format": "date-time"
+        },
+        "startTimestampLocal": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "User's local timestamp of the first wellness data.",
+          "format": "date-time"
+        },
+        "endTimestampGmt": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "UTC/GMT timestamp of the last wellness data.",
+          "format": "date-time"
+        },
+        "endTimestampLocal": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "User's local timestamp of the last wellness data.",
+          "format": "date-time"
+        },
+        "totalDurationInMillis": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "description": "Total duration of wellness data.",
+          "format": "int32"
+        }
+      },
+      "description": "Contains chronological metadata about the daily summary"
+    }
+  }
+}

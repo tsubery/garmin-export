@@ -1,0 +1,36 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "garmin-export profile/activity-types",
+  "description": "Current activity types, overwritten on every run",
+  "type": [
+    "array",
+    "null"
+  ],
+  "items": {
+    "$ref": "#/$defs/SimpleActivityTypeDTO"
+  },
+  "$defs": {
+    "SimpleActivityTypeDTO": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "properties": {
+        "key": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "String identifier for the activity type"
+        },
+        "parent": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Activity type key for the activity type's parent activity type, if any. Parent activity types will have a null parent."
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,188 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "garmin-export weight-daily",
+  "description": "Per-day weight summary (latest/min/max)",
+  "anyOf": [
+    {
+      "$ref": "#/$defs/DailyWeightSummary"
+    },
+    {
+      "type": [
+        "array"
+      ],
+      "items": {
+        "$ref": "#/$defs/DailyWeightSummary"
+      }
+    }
+  ],
+  "$defs": {
+    "DailyWeightSummary": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "description": "Represents a summary of weight measurements for a specific date.",
+      "properties": {
+        "summaryDate": {
+          "description": "Calendar date represented by this summary. Date YYYY-MM-DD format",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "numOfWeightEntries": {
+          "description": "Number of weight entries recorded for this date.",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "int32"
+        },
+        "minWeight": {
+          "description": "Minimum weight recorded for this date.",
+          "type": [
+            "number",
+            "null"
+          ],
+          "format": "double"
+        },
+        "maxWeight": {
+          "description": "Maximum weight recorded for this date.",
+          "type": [
+            "number",
+            "null"
+          ],
+          "format": "double"
+        },
+        "latestWeight": {
+          "description": "Latest weight measurement recorded for this date.",
+          "allOf": [
+            {
+              "$ref": "#/$defs/DateWeightDTO"
+            }
+          ]
+        },
+        "allWeightMetrics": {
+          "description": "All weight measurements recorded for this date.",
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "$ref": "#/$defs/DateWeightDTO"
+          }
+        }
+      }
+    },
+    "DateWeightDTO": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "description": "Represents a user's weight and body composition measurements for a date.",
+      "properties": {
+        "date": {
+          "description": "User's local date associated with the weight measurement. Format: epoch milliseconds",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "calendarDate": {
+          "description": "User's Local Calendar date associated with the weight measurement. DateFormat: yyyy-MM-dd",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "weight": {
+          "description": "Weight measurement in kilograms.",
+          "type": [
+            "number",
+            "null"
+          ],
+          "format": "double"
+        },
+        "bmi": {
+          "description": "Body mass index measurement.",
+          "type": [
+            "number",
+            "null"
+          ],
+          "format": "double"
+        },
+        "bodyFat": {
+          "description": "Body fat measurement.",
+          "type": [
+            "number",
+            "null"
+          ],
+          "format": "double"
+        },
+        "bodyWater": {
+          "description": "Body water measurement.",
+          "type": [
+            "number",
+            "null"
+          ],
+          "format": "double"
+        },
+        "boneMass": {
+          "description": "Bone mass measurement.",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "int32"
+        },
+        "muscleMass": {
+          "description": "Muscle mass measurement.",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "int32"
+        },
+        "physiqueRating": {
+          "description": "Physique rating.",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "int32"
+        },
+        "visceralFat": {
+          "description": "Visceral fat measurement.",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "int32"
+        },
+        "metabolicAge": {
+          "description": "Metabolic age measurement.",
+          "type": [
+            "number",
+            "null"
+          ],
+          "format": "double"
+        },
+        "timestampGMT": {
+          "description": "GMT timestamp of the weight measurement. DateFormat: epoch milliseconds",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "weightDelta": {
+          "description": "Difference from the previous weight measurement.",
+          "type": [
+            "number",
+            "null"
+          ],
+          "format": "double"
+        }
+      }
+    }
+  }
+}

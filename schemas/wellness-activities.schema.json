@@ -1,0 +1,350 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "garmin-export wellness-activities",
+  "description": "Wellness activities (e.g. breathwork, meditation)",
+  "type": [
+    "array"
+  ],
+  "items": {
+    "$ref": "#/$defs/WellnessActivitySummaryDTO"
+  },
+  "$defs": {
+    "ConnectDate": {
+      "description": "Garmin ConnectDate, serialized as a string or number",
+      "anyOf": [
+        {
+          "type": [
+            "string",
+            "number",
+            "null"
+          ]
+        },
+        {
+          "type": [
+            "object",
+            "null"
+          ],
+          "properties": {
+            "date": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "format": "date-time",
+              "description": "UTC date-time representation."
+            },
+            "localDate": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "format": "date",
+              "description": "User-local calendar date."
+            }
+          }
+        }
+      ]
+    },
+    "ConnectTimestamp": {
+      "description": "Garmin ConnectTimestamp, serialized as a string or number",
+      "anyOf": [
+        {
+          "type": [
+            "string",
+            "number",
+            "null"
+          ]
+        },
+        {
+          "type": [
+            "object",
+            "null"
+          ],
+          "properties": {
+            "date": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "format": "date-time",
+              "description": "UTC timestamp."
+            },
+            "localDate": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "format": "date",
+              "description": "User-local calendar date corresponding to the timestamp."
+            }
+          }
+        }
+      ]
+    },
+    "DeviceMetaDataDTO": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "description": "Metadata about a device, including the device ID, type ID, version ID, version string, and name.",
+      "properties": {
+        "deviceId": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "int64"
+        },
+        "deviceTypeId": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "description": "Identifier of the device type/model.",
+          "format": "int64"
+        },
+        "deviceVersionId": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "description": "Identifier of the specific device firmware/version record.",
+          "format": "int64"
+        },
+        "deviceVersion": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Human-readable version string of the device firmware."
+        },
+        "deviceName": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Display name of the device."
+        }
+      }
+    },
+    "GarminUUID": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "properties": {
+        "leastSignificantBits": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "int64"
+        },
+        "mostSignificantBits": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "int64"
+        },
+        "baseUUID": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "uuid"
+        }
+      }
+    },
+    "SummaryTypeDataDTO": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "description": "A summary of a specific type of data associated with the wellness activity. Includes the type of data, the minimum value, maximum value, and average value.",
+      "properties": {
+        "summaryType": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "minValue": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "format": "double"
+        },
+        "maxValue": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "format": "double"
+        },
+        "avgValue": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "format": "double"
+        }
+      }
+    },
+    "TimeInZoneDTO": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "description": "A summary of the time spent in a specific zone, including which zone, the duration in ms spent in the zone, and the lower boundary of the zone.",
+      "properties": {
+        "zoneNumber": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "description": "Zone number.",
+          "format": "int32"
+        },
+        "millisInZone": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "description": "Total time, in milliseconds, spent in this zone during the activity.",
+          "format": "int32"
+        },
+        "zoneLowBoundary": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "description": "Lower boundary value defining this zone.",
+          "format": "int32"
+        }
+      }
+    },
+    "WellnessActivitySummaryDTO": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "properties": {
+        "userProfilePk": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "int64",
+          "description": "The primary key of the user profile this summary belongs to."
+        },
+        "activityUuid": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/GarminUUID"
+            }
+          ],
+          "description": "The UUID of the wellness activity."
+        },
+        "calendarDate": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/ConnectDate"
+            }
+          ],
+          "description": "The calendar date of the wellness activity summary."
+        },
+        "rulePK": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "int64",
+          "description": "The value belonging to the access control rule associated with this activity summary. 1=public, 2=private, 3=shared with subscribers, 4=shared with group."
+        },
+        "activityName": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "The name of the wellness activity."
+        },
+        "notes": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Additional notes about the wellness activity."
+        },
+        "wellnessActivityType": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "The type of the wellness activity."
+        },
+        "startTimestampGMT": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/ConnectTimestamp"
+            }
+          ],
+          "description": "The start timestamp of the wellness activity in the GMT timezone."
+        },
+        "endTimestampGMT": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/ConnectTimestamp"
+            }
+          ],
+          "description": "The end timestamp of the wellness activity in the GMT timezone."
+        },
+        "startTimestampLocal": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/ConnectTimestamp"
+            }
+          ],
+          "description": "The start timestamp of the wellness activity in the local timezone of the user that generated the activity."
+        },
+        "endTimestampLocal": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/ConnectTimestamp"
+            }
+          ],
+          "description": "The end timestamp of the wellness activity in the local timezone of the user that generated the activity."
+        },
+        "summaryTypeDataList": {
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "$ref": "#/$defs/SummaryTypeDataDTO"
+          },
+          "description": "List of summary statistics for each metric type recorded during this activity."
+        },
+        "timeInZoneList": {
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "$ref": "#/$defs/TimeInZoneDTO"
+          },
+          "description": "List of time-in-zone recorded during this activity."
+        },
+        "deviceMetaData": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/DeviceMetaDataDTO"
+            }
+          ],
+          "description": "Metadata about the device that recorded this activity."
+        }
+      }
+    }
+  }
+}

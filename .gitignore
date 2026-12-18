@@ -4,3 +4,5 @@ build/
 dist/
 .venv/
 /garmin-data/
+.coverage
+htmlcov/

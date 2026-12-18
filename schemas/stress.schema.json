@@ -1,0 +1,48 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "garmin-export stress",
+  "description": "Daily stress values",
+  "anyOf": [
+    {
+      "$ref": "#/$defs/MultiValueWellnessChartItemDTO"
+    },
+    {
+      "type": [
+        "array"
+      ],
+      "items": {
+        "$ref": "#/$defs/MultiValueWellnessChartItemDTO"
+      }
+    }
+  ],
+  "$defs": {
+    "MultiValueWellnessChartItemDTO": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "properties": {
+        "calendarDate": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "date"
+        },
+        "values": {
+          "type": [
+            "object",
+            "null"
+          ],
+          "additionalProperties": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "description": "A map of stress metric names (overallStressLevel, highStressDuration, mediumStressDuration, lowStressDuration, and restStressDuration) to their corresponding values. Durations are provided in seconds."
+        }
+      }
+    }
+  }
+}

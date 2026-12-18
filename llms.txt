@@ -12,11 +12,46 @@ Two modes. `archive DIR` exports the whole history once and afterwards fetches o
 - [src/garmin_export/garmin.py](src/garmin_export/garmin.py): `GarminClient`. Exchanges the API key for a JWT, refreshes it, treats 404 as "no data" and reports each request to the progress display.
 - [src/garmin_export/http.py](src/garmin_export/http.py): the urllib wrapper. Retries 429/5xx and network errors with backoff and `Retry-After`, and logs every response at debug level.
 - [src/garmin_export/sinks.py](src/garmin_export/sinks.py): `LocalSink` (atomic writes) and `HomefolderSink` (`PUT /v1/documents/{folder}/{filename}`), plus `setup_link()`, which builds the Homefolder approval link.
+- [src/garmin_export/manifest.py](src/garmin_export/manifest.py): `manifest()`, every kind of output file (folder, file name regex, finality, schema file). `datasets --json` prints it.
+- [tools/generate_schemas.py](tools/generate_schemas.py): writes `schemas/` from the manifest and the OpenAPI spec. Keeps types and descriptions, adds null everywhere, and drops `pattern` (Garmin puts examples there), `required`, `enum` and bounds, since files hold Garmin's responses untouched.
 - [src/garmin_export/archive.py](src/garmin_export/archive.py): the archive manifest `.garmin-export.json`, which records the date ranges already fetched for each dataset.
 - [src/garmin_export/progress.py](src/garmin_export/progress.py): stderr progress lines and `ProgressLogHandler`, which keeps log records off the progress line.
 - [docs/garmin-personal-openapi.json](docs/garmin-personal-openapi.json): Garmin's Personal API spec, extracted from their Swagger page. It is the source of truth for paths, parameters and range limits.
 - [tests/test_end_to_end.py](tests/test_end_to_end.py): runs `main()` against one local HTTP server that fakes both Garmin and Homefolder. Most behaviour is tested here.
 - [.github/workflows/sync.yml](.github/workflows/sync.yml): the daily sync for forks. S3 is not a sink in the code: the workflow syncs to a local folder and uploads it with `aws s3 sync` (never `--delete`, since the runner holds only the recent days). [.github/workflows/ci.yml](.github/workflows/ci.yml): tests and lint.
+
+
+## Output schemas
+
+[schemas/datasets.json](schemas/datasets.json) is the manifest: for every kind of file, its folder (`fitness/<folder>` in Homefolder and `<out>/<folder>` locally), file name pattern (`{source}` is `garmin`) and exact regex, media type, when it becomes final, and its JSON Schema. Its format is [schemas/manifest.schema.json](schemas/manifest.schema.json), shared by every exporter. Schemas are JSON Schema draft 2020-12 with local references only, so they also work as Homefolder folder schemas. Read these files instead of running code; tests keep them equal to the code and check every file the end-to-end run writes against them.
+
+- `daily-summaries` (writes, daily): `daily-summaries/{source}.{date:YYYY-MM-DD}.json`, final when_settled. [schemas/daily-summaries.schema.json](schemas/daily-summaries.schema.json)
+- `steps` (writes, daily): `steps/{source}.{date:YYYY-MM-DD}.json`, final when_settled. [schemas/steps.schema.json](schemas/steps.schema.json)
+- `stress` (writes, daily): `stress/{source}.{date:YYYY-MM-DD}.json`, final when_settled. [schemas/stress.schema.json](schemas/stress.schema.json)
+- `hydration` (writes, daily): `hydration/{source}.{date:YYYY-MM-DD}.json`, final when_settled. [schemas/hydration.schema.json](schemas/hydration.schema.json)
+- `sleep` (writes, daily): `sleep/{source}.{date:YYYY-MM-DD}.json`, final when_settled. [schemas/sleep.schema.json](schemas/sleep.schema.json)
+- `body-battery` (writes, daily): `body-battery/{source}.{date:YYYY-MM-DD}.json`, final when_settled. [schemas/body-battery.schema.json](schemas/body-battery.schema.json)
+- `hrv` (writes, daily): `hrv/{source}.{date:YYYY-MM-DD}.json`, final when_settled. [schemas/hrv.schema.json](schemas/hrv.schema.json)
+- `vo2max` (writes, daily): `vo2max/{source}.{date:YYYY-MM-DD}.json`, final when_settled. [schemas/vo2max.schema.json](schemas/vo2max.schema.json)
+- `wellness-activities` (writes, daily): `wellness-activities/{source}.{date:YYYY-MM-DD}.json`, final when_settled. [schemas/wellness-activities.schema.json](schemas/wellness-activities.schema.json)
+- `weight` (writes, daily): `weight/{source}.{date:YYYY-MM-DD}.json`, final when_settled. [schemas/weight.schema.json](schemas/weight.schema.json)
+- `weight-daily` (writes, daily): `weight-daily/{source}.{date:YYYY-MM-DD}.json`, final when_settled. [schemas/weight-daily.schema.json](schemas/weight-daily.schema.json)
+- `heart-rate` (writes, daily): `heart-rate/{source}.{date:YYYY-MM-DD}.json`, final when_settled. [schemas/heart-rate.schema.json](schemas/heart-rate.schema.json)
+- `user-summary` (writes, daily): `user-summary/{source}.{date:YYYY-MM-DD}.json`, final when_settled. [schemas/user-summary.schema.json](schemas/user-summary.schema.json)
+- `spo2` (writes, daily): `spo2/{source}.{date:YYYY-MM-DD}.json`, final when_settled. [schemas/spo2.schema.json](schemas/spo2.schema.json)
+- `hrv-readings` (writes, daily): `hrv-readings/{source}.{date:YYYY-MM-DD}.json`, final when_settled. [schemas/hrv-readings.schema.json](schemas/hrv-readings.schema.json)
+- `sleep-detail` (writes, daily): `sleep-detail/{source}.{date:YYYY-MM-DD}.json`, final when_settled. [schemas/sleep-detail.schema.json](schemas/sleep-detail.schema.json)
+- `nutrition` (writes, daily): `nutrition/{source}.{date:YYYY-MM-DD}.json`, final when_settled. [schemas/nutrition.schema.json](schemas/nutrition.schema.json)
+- `menstrual-cycle` (writes, daily): `menstrual-cycle/{source}.{date:YYYY-MM-DD}.json`, final when_settled. [schemas/menstrual-cycle.schema.json](schemas/menstrual-cycle.schema.json)
+- `menstrual-day` (writes, daily): `menstrual-day/{source}.{date:YYYY-MM-DD}.json`, final when_settled. [schemas/menstrual-day.schema.json](schemas/menstrual-day.schema.json)
+- `activities` (writes, entity): `activities/{source}.{date:YYYY-MM-DD}_{activity_id}.json`, final when_settled. [schemas/activities.schema.json](schemas/activities.schema.json)
+- `activity-workouts` (writes, entity): `activity-workouts/{source}.{date:YYYY-MM-DD}_{activity_id}.json`, final when_settled. [schemas/activity-workouts.schema.json](schemas/activity-workouts.schema.json)
+- `activity-files` (writes, original): `activity-files/{source}.{date:YYYY-MM-DD}_{activity_id}.{ext}`, final on_write. no schema (application/octet-stream)
+- `profile/settings` (writes, snapshot): `profile/{source}.settings.json`, final never. [schemas/profile.settings.schema.json](schemas/profile.settings.schema.json)
+- `profile/heart-rate-zones` (writes, snapshot): `profile/{source}.heart-rate-zones.json`, final never. [schemas/profile.heart-rate-zones.schema.json](schemas/profile.heart-rate-zones.schema.json)
+- `profile/fitness-age` (writes, snapshot): `profile/{source}.fitness-age.json`, final never. [schemas/profile.fitness-age.schema.json](schemas/profile.fitness-age.schema.json)
+- `profile/activity-types` (writes, snapshot): `profile/{source}.activity-types.json`, final never. [schemas/profile.activity-types.schema.json](schemas/profile.activity-types.schema.json)
+- `profile/weight-goals` (writes, snapshot): `profile/{source}.weight-goals.json`, final never. [schemas/profile.weight-goals.schema.json](schemas/profile.weight-goals.schema.json)
 
 ## How a run flows
 
@@ -45,7 +80,8 @@ Two modes. `archive DIR` exports the whole history once and afterwards fetches o
    - Use `{start}`/`{end}` (or `RANGE_PARAMS`) for range endpoints, or `{date}` for per-day ones.
    - Set `window` to the documented maximum. Set `unwrap` when the response wraps its list in an object, and `multi` when a day can have several items.
 3. If its items carry the date somewhere new, teach `item_date()` to find it.
-4. Add a fake response in `FakeServer.do_GET` and a test. A new folder changes the Homefolder setup link in the README, which `ReadmeTest` checks against `folders()`. Regenerate the link with `garmin-export homefolder-link`.
+4. Run `PYTHONPATH=src python3 tools/generate_schemas.py` to add its manifest entry and schema.
+5. Add a fake response in `FakeServer.do_GET` and a test; `tests/test_schemas.py` validates it against the schema. A new folder changes the Homefolder setup link in the README, which `ReadmeTest` checks against `folders()`. Regenerate the link with `garmin-export homefolder-link`.
 
 ## Debugging
 
@@ -57,6 +93,13 @@ Two modes. `archive DIR` exports the whole history once and afterwards fetches o
 
 ## Developing
 
-- Run the tests: `PYTHONPATH=src python3 -m unittest discover -s tests`. CI also runs `ruff check`.
-- Keep the standard library only. Supported Pythons are 3.10 to 3.14, so avoid newer syntax and APIs.
+- Set up: `pip install -e '.[test,coverage,lint]'` (pinned tools; Dependabot updates them).
+- Tests: `python -m unittest discover -s tests`. CI runs them on Python 3.15 against the installed package, on Linux.
+- Coverage: `coverage run -m unittest discover -s tests && coverage report`. CI fails below 85% branch coverage
+  (`[tool.coverage.report] fail_under` in pyproject.toml).
+- Lint: `ruff check .`
+- Schemas: after changing what is written, run `PYTHONPATH=src python3 tools/generate_schemas.py`; tests fail while
+  `schemas/` is stale, and `tests/test_schemas.py` validates the end-to-end output against it.
+- `tests/schema_check.py` and `schemas/manifest.schema.json` are identical in every exporter repository.
+- Standard library only at runtime; the minimum is Python 3.10, so avoid newer syntax and APIs. CI tests only 3.15; ruff's py310 target catches newer syntax, not newer stdlib APIs.
 - Comments should only say what the code can't: a constraint, a gotcha, or why the obvious approach was rejected.

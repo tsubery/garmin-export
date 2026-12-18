@@ -1,0 +1,383 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "garmin-export menstrual-cycle",
+  "description": "Menstrual cycle summary (one request per day)",
+  "$ref": "#/$defs/MenstrualCycleSummaryDTO",
+  "$defs": {
+    "ConnectDate": {
+      "description": "Garmin ConnectDate, serialized as a string or number",
+      "anyOf": [
+        {
+          "type": [
+            "string",
+            "number",
+            "null"
+          ]
+        },
+        {
+          "type": [
+            "object",
+            "null"
+          ],
+          "properties": {
+            "date": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "format": "date-time",
+              "description": "UTC date-time representation."
+            },
+            "localDate": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "format": "date",
+              "description": "User-local calendar date."
+            }
+          }
+        }
+      ]
+    },
+    "CycleTypeAnalysisDTO": {
+      "description": "Analysis of the user's menstrual cycle type",
+      "properties": {
+        "cycleLengthDeviationDays": {
+          "format": "int32",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "description": "Number of days the cycle length deviates from the user's median cycle length."
+        },
+        "cycleStartDate": {
+          "$ref": "#/$defs/ConnectDate"
+        },
+        "cycleType": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "The classified type of the cycle."
+        },
+        "cycleVariability": {
+          "format": "int32",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "description": "A measure of how much the user's cycle lengths vary across recent cycles."
+        },
+        "cycleVariabilityClassifier": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "A classifier label describing the level of cycle variability."
+        },
+        "follicularLengthDeviationDays": {
+          "format": "int32",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "description": "Number of days the follicular phase length deviates from the user's typical length."
+        },
+        "hasAmenorrhea": {
+          "type": [
+            "boolean",
+            "null"
+          ],
+          "description": "Indicates whether amenorrhea (absence of menstruation) was detected."
+        },
+        "isAtypical": {
+          "type": [
+            "boolean",
+            "null"
+          ],
+          "description": "Indicates whether this cycle was classified as atypical compared to the user's history."
+        },
+        "lutealLengthDeviationDays": {
+          "format": "int32",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "description": "Number of days the luteal phase length deviates from the user's typical length."
+        },
+        "medianCycleLength": {
+          "format": "int32",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "description": "The user's median cycle length, in days, calculated from recent cycle history."
+        },
+        "medianCycleLengthClassifier": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "A classifier label describing the median cycle length."
+        },
+        "periodLengthDeviationDays": {
+          "format": "int32",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "description": "Number of days the period length deviates from the user's typical period length."
+        },
+        "prolongedPeriods": {
+          "format": "int32",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "description": "Number of recent periods classified as prolonged."
+        },
+        "prolongedPeriodsClassifier": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "A classifier label describing whether the user tends to have prolonged periods."
+        }
+      },
+      "type": [
+        "object",
+        "null"
+      ]
+    },
+    "MenstrualCycleAnalysisDTO": {
+      "properties": {
+        "cycleTypeAnalysis": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/CycleTypeAnalysisDTO"
+            }
+          ],
+          "description": "Analysis of the user's cycle type provided by firstbeat algorithm."
+        },
+        "perimenopauseDetected": {
+          "description": "Indicates whether perimenopause was detected for the user",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        }
+      },
+      "type": [
+        "object",
+        "null"
+      ]
+    },
+    "MenstrualCycleSummaryDTO": {
+      "properties": {
+        "analysis": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/MenstrualCycleAnalysisDTO"
+            }
+          ],
+          "description": "Menstrual cycle analysis data."
+        },
+        "currentPhase": {
+          "format": "int32",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "description": "Identifier of the current cycle phase (e.g. menstrual, follicular, ovulation, luteal)."
+        },
+        "cycleType": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "The type of cycle recorded."
+        },
+        "dayInCycle": {
+          "format": "int32",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "description": "The day number within the current cycle."
+        },
+        "daysUntilNextPhase": {
+          "format": "int32",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "description": "Number of days remaining until the cycle transitions to its next phase."
+        },
+        "deliveryDate": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/ConnectDate"
+            }
+          ],
+          "description": "The actual or recorded delivery date, if this cycle corresponds to a pregnancy."
+        },
+        "dueDate": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/ConnectDate"
+            }
+          ],
+          "description": "The estimated due date for pregnancy, if this cycle corresponds to a pregnancy."
+        },
+        "educationContentMod": {
+          "format": "int32",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "description": "Modulus value used to select which rotating educational content to display to the user."
+        },
+        "endDate": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/ConnectDate"
+            }
+          ],
+          "description": "The date the cycle ended."
+        },
+        "feedbackPhrase": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "fertileWindowStart": {
+          "format": "int32",
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "isSkinTempMct": {
+          "type": [
+            "boolean",
+            "null"
+          ],
+          "description": "Indicates whether skin temperature data influenced the menstrual cycle tracking (MCT) calculations."
+        },
+        "lengthOfCurrentPhase": {
+          "format": "int32",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "description": "The total length, in days, of the current cycle phase."
+        },
+        "lengthOfFertileWindow": {
+          "format": "int32",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "description": "The total length, in days, of the fertile window."
+        },
+        "lutealPhaseStart": {
+          "format": "int32",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "description": "The day in the cycle on which the luteal phase begins."
+        },
+        "numberOfWeek": {
+          "format": "int32",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "description": "The current week number of pregnancy."
+        },
+        "overlapCycleList": {
+          "items": {
+            "$ref": "#/$defs/OverlapCycle"
+          },
+          "type": [
+            "array",
+            "null"
+          ],
+          "description": "List of cycles that overlap with this one."
+        },
+        "periodLength": {
+          "format": "int32",
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "predictedCycle": {
+          "type": [
+            "boolean",
+            "null"
+          ],
+          "description": "Indicates whether this cycle is a predicted cycle rather than a logged one."
+        },
+        "predictedCycleLength": {
+          "format": "int32",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "description": "The predicted total length, in days, of this cycle."
+        },
+        "predictedOvulationDate": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/ConnectDate"
+            }
+          ],
+          "description": "The predicted date of ovulation for this cycle."
+        },
+        "pregnancyCycle": {
+          "type": [
+            "boolean",
+            "null"
+          ],
+          "description": "Indicates whether this cycle represents a pregnancy rather than a regular menstrual cycle."
+        },
+        "startDate": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/ConnectDate"
+            }
+          ]
+        }
+      },
+      "type": [
+        "object",
+        "null"
+      ],
+      "description": "Summary of a user's menstrual cycle information."
+    },
+    "OverlapCycle": {
+      "properties": {
+        "periodLength": {
+          "format": "int32",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "description": "The length of the menstrual period for this overlapping cycle."
+        },
+        "startDate": {
+          "$ref": "#/$defs/ConnectDate"
+        }
+      },
+      "type": [
+        "object",
+        "null"
+      ],
+      "description": "Represents a cycle that overlaps with another tracked cycle."
+    }
+  }
+}

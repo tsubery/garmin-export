@@ -1,0 +1,18 @@
+version: 2
+updates:
+  # One grouped PR per ecosystem: separate PRs that touch the same workflow lines conflict when merged.
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+    groups:
+      actions:
+        patterns: ["*"]
+  # The runtime has no dependencies; this keeps the pinned test and lint tools in pyproject.toml current.
+  - package-ecosystem: pip
+    directory: /
+    schedule:
+      interval: monthly
+    groups:
+      dev-tools:
+        patterns: ["*"]

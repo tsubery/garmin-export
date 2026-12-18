@@ -1,0 +1,225 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "garmin-export hrv-readings",
+  "description": "Overnight HRV readings (one request per day)",
+  "$ref": "#/$defs/HrvChartDTO",
+  "$defs": {
+    "BaselineScoreDTO": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "description": "HRV baseline information",
+      "properties": {
+        "lowUpper": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "int32",
+          "description": "Upper bound of the 'LOW' HRV range"
+        },
+        "balancedLow": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "int32",
+          "description": "Lower bound of the 'BALANCED' HRV range"
+        },
+        "balancedUpper": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "int32",
+          "description": "Upper bound of the 'BALANCED' HRV range"
+        },
+        "markerValue": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "format": "float",
+          "description": "Marker value used to mark where the current HRV weekly average falls within the applicable status range"
+        }
+      }
+    },
+    "HrvChartDTO": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "properties": {
+        "userProfilePk": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "int64"
+        },
+        "hrvSummary": {
+          "$ref": "#/$defs/HrvSummaryDTO"
+        },
+        "hrvReadings": {
+          "description": "The list of individual HRV readings",
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "$ref": "#/$defs/HrvReadingDTO"
+          }
+        },
+        "startTimestampGMT": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "iso 8601 timestamp without GMT offset or 'Z' indicator!"
+        },
+        "endTimestampGMT": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "iso 8601 timestamp without GMT offset or 'Z' indicator!"
+        },
+        "startTimestampLocal": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "iso 8601 timestamp without GMT offset or 'Z' indicator!"
+        },
+        "endTimestampLocal": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "iso 8601 timestamp without GMT offset or 'Z' indicator!"
+        },
+        "sleepStartTimestampGMT": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "iso 8601 timestamp without GMT offset or 'Z' indicator!"
+        },
+        "sleepEndTimestampGMT": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "iso 8601 timestamp without GMT offset or 'Z' indicator!"
+        },
+        "sleepStartTimestampLocal": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "iso 8601 timestamp without GMT offset or 'Z' indicator!"
+        },
+        "sleepEndTimestampLocal": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "iso 8601 timestamp without GMT offset or 'Z' indicator!"
+        }
+      }
+    },
+    "HrvReadingDTO": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "properties": {
+        "hrvValue": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "int32"
+        },
+        "readingTimeGMT": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "iso 8601 timestamp without GMT offset or 'Z' indicator!"
+        },
+        "readingTimeLocal": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "iso 8601 timestamp without GMT offset or 'Z' indicator!"
+        }
+      }
+    },
+    "HrvSummaryDTO": {
+      "description": "Overnight HRV summary data",
+      "type": [
+        "object",
+        "null"
+      ],
+      "properties": {
+        "calendarDate": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "simple date in the YYYY-MM-DD format"
+        },
+        "weeklyAvg": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "int32",
+          "description": "average HRV value for the last 7 days"
+        },
+        "lastNightAvg": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "int32",
+          "description": "average overnight HRV value"
+        },
+        "lastNight5MinHigh": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "int32",
+          "description": "highest overnight average HRV value over a 5-minute period"
+        },
+        "baseline": {
+          "$ref": "#/$defs/BaselineScoreDTO"
+        },
+        "status": {
+          "description": "HRV status",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "feedbackPhrase": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "createTimeStamp": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "iso 8601 timestamp without GMT offset or 'Z' indicator!"
+        }
+      }
+    }
+  }
+}

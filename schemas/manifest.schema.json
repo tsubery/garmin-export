@@ -1,0 +1,73 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Exporter manifest, version 1",
+  "description": "schemas/datasets.json in an exporter repository: every kind of file the exporter reads or writes, where it goes, how it is named, when it becomes immutable, and which JSON Schema describes its content. Readers (people, LLMs, other tools) use it without running the exporter.",
+  "type": "object",
+  "required": ["manifest_version", "exporter", "source", "description", "homefolder", "local", "final_values", "datasets"],
+  "additionalProperties": false,
+  "properties": {
+    "manifest_version": {"const": 1},
+    "exporter": {"type": "string", "description": "The command and distribution name, e.g. garmin-export."},
+    "source": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9-]*$",
+      "description": "The vendor or system the data comes from. Every file name starts with `<source>.`, so exporters for other sources can share the same vendor-neutral folders."
+    },
+    "description": {"type": "string"},
+    "homefolder": {
+      "type": "object",
+      "required": ["default_prefix", "folder_template"],
+      "additionalProperties": false,
+      "properties": {
+        "default_prefix": {"type": "string", "description": "Parent folder in the Homefolder tenant, e.g. fitness or finance/brokerage. Users can override it."},
+        "folder_template": {"type": "string", "description": "How a dataset's folder maps to a Homefolder folder, e.g. {prefix}/{folder}."}
+      }
+    },
+    "local": {
+      "type": ["object", "null"],
+      "description": "null when the exporter writes only to Homefolder.",
+      "required": ["folder_template"],
+      "additionalProperties": false,
+      "properties": {
+        "folder_template": {"type": "string", "description": "How a dataset's folder maps to a local path, e.g. {out}/{folder}."}
+      }
+    },
+    "final_values": {
+      "type": "object",
+      "description": "What each value of a dataset's `final` field means for this exporter.",
+      "additionalProperties": {"type": "string"}
+    },
+    "datasets": {
+      "type": "array",
+      "minItems": 1,
+      "items": {"$ref": "#/$defs/dataset"}
+    }
+  },
+  "$defs": {
+    "dataset": {
+      "type": "object",
+      "required": ["id", "selection", "folder", "direction", "kind", "description", "media_type", "filename_pattern", "filename_regex", "example_filename", "final", "schema"],
+      "additionalProperties": false,
+      "properties": {
+        "id": {"type": "string", "description": "Unique within the manifest."},
+        "selection": {"type": "string", "description": "The name passed to -d/-x that selects this file kind; several kinds can share one selection."},
+        "folder": {"type": "string", "description": "Folder relative to the prefix or output directory; an empty string is the prefix folder itself. Vendor-neutral: it names what the data is, not where it came from."},
+        "direction": {"enum": ["output", "input"], "description": "output: the exporter writes it. input: the exporter reads it (e.g. a template the user maintains)."},
+        "kind": {
+          "enum": ["daily", "entity", "snapshot", "original", "config"],
+          "description": "daily: one file per calendar day. entity: one file per record (an activity, a trade). snapshot: current state, replaced on every run. original: the source's bytes untouched. config: a file the user writes for the exporter to read."
+        },
+        "description": {"type": "string"},
+        "media_type": {"type": "string", "description": "e.g. application/json, text/plain, application/octet-stream."},
+        "filename_pattern": {"type": "string", "description": "Homefolder filename_pattern style, e.g. {source}.{date:YYYY-MM-DD}.json. Informative; filename_regex is exact."},
+        "filename_regex": {"type": "string", "format": "regex", "description": "Python/ECMAScript regex that every file name of this kind fully matches. Output file names start with `<source>.`."},
+        "example_filename": {"type": "string"},
+        "final": {"type": "string", "description": "When the file becomes immutable at destinations that support it; a key of final_values."},
+        "schema": {
+          "type": ["string", "null"],
+          "description": "File name, relative to schemas/, of the JSON Schema (draft 2020-12, local references only) describing the content. Required for application/json; null for other media types."
+        }
+      }
+    }
+  }
+}

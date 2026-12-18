@@ -1,0 +1,65 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "garmin-export vo2max",
+  "description": "VO2 Max estimates (generic/cycling/rowing)",
+  "anyOf": [
+    {
+      "$ref": "#/$defs/MaxMetDTO"
+    },
+    {
+      "type": [
+        "array"
+      ],
+      "items": {
+        "$ref": "#/$defs/MaxMetDTO"
+      }
+    }
+  ],
+  "$defs": {
+    "MaxMetDTO": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "properties": {
+        "generic": {
+          "$ref": "#/$defs/VO2MaxDTO"
+        },
+        "cycling": {
+          "$ref": "#/$defs/VO2MaxDTO"
+        },
+        "rowing": {
+          "$ref": "#/$defs/VO2MaxDTO"
+        }
+      }
+    },
+    "VO2MaxDTO": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "properties": {
+        "calendarDate": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "vo2MaxPreciseValue": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "format": "double"
+        },
+        "vo2MaxValue": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "format": "double"
+        }
+      }
+    }
+  }
+}

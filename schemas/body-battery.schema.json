@@ -1,0 +1,239 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "garmin-export body-battery",
+  "description": "Body Battery charge/drain with intraday values",
+  "anyOf": [
+    {
+      "$ref": "#/$defs/BodyBatteryDailyReportDTO"
+    },
+    {
+      "type": [
+        "array"
+      ],
+      "items": {
+        "$ref": "#/$defs/BodyBatteryDailyReportDTO"
+      }
+    }
+  ],
+  "$defs": {
+    "BodyBatteryActivityEventDTO": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "properties": {
+        "eventType": {
+          "description": "The type of Body Battery event - 'ACTIVITY', 'SLEEP', 'STRESS', 'RECOVERY', or 'NAP'.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "eventStartTimeGmt": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Start time of the event, in UTC.",
+          "format": "date-time"
+        },
+        "timezoneOffset": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "int32",
+          "description": "Timezone offset from UTC, in ms."
+        },
+        "durationInMilliseconds": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "int64"
+        },
+        "bodyBatteryImpact": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "int32"
+        },
+        "feedbackType": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Type of feedback/insight associated with this event."
+        },
+        "shortFeedback": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    },
+    "BodyBatteryDailyReportDTO": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "properties": {
+        "date": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Calendar date this Body Battery report is for.",
+          "format": "date"
+        },
+        "charged": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "description": "Amount of Body Battery charged during the day, on the 0-100 Body Battery scale.",
+          "format": "int32"
+        },
+        "drained": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "description": "Amount of Body Battery drained during the day, on the 0-100 Body Battery scale.",
+          "format": "int32"
+        },
+        "startTimestampGMT": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Start of the reporting window, in UTC",
+          "format": "date-time"
+        },
+        "endTimestampGMT": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "End of the reporting window, in UTC.",
+          "format": "date-time"
+        },
+        "startTimestampLocal": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Start of the reporting window, in the user's local timezone.",
+          "format": "date-time"
+        },
+        "endTimestampLocal": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "End of the reporting window, in the user's local timezone.",
+          "format": "date-time"
+        },
+        "bodyBatteryValuesArray": {
+          "type": [
+            "array",
+            "null"
+          ],
+          "description": "Raw Body Battery readings for the day.",
+          "items": {
+            "type": [
+              "array",
+              "null"
+            ],
+            "items": {}
+          }
+        },
+        "bodyBatteryValueDescriptorDTOList": {
+          "type": [
+            "array",
+            "null"
+          ],
+          "description": "Column descriptors (index + key) describing the layout of each row in bodyBatteryValuesArray.",
+          "items": {
+            "$ref": "#/$defs/BodyBatteryValueDescriptorDTO"
+          }
+        },
+        "bodyBatteryDynamicFeedbackEvent": {
+          "$ref": "#/$defs/BodyBatteryDynamicFeedbackEventDTO"
+        },
+        "bodyBatteryActivityEvent": {
+          "type": [
+            "array",
+            "null"
+          ],
+          "description": "List of factors that had an impact on Body Battery during the day.",
+          "items": {
+            "$ref": "#/$defs/BodyBatteryActivityEventDTO"
+          }
+        },
+        "endOfDayBodyBatteryDynamicFeedbackEvent": {
+          "$ref": "#/$defs/BodyBatteryDynamicFeedbackEventDTO"
+        }
+      }
+    },
+    "BodyBatteryDynamicFeedbackEventDTO": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "properties": {
+        "eventTimestampGmt": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "date-time"
+        },
+        "bodyBatteryLevel": {
+          "description": "Body Battery level (0-100).",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "feedbackShortType": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "feedbackLongType": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    },
+    "BodyBatteryValueDescriptorDTO": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "properties": {
+        "bodyBatteryValueDescriptorIndex": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "description": "Column index into each row of bodyBatteryValuesArray that this descriptor describes.",
+          "format": "int32"
+        },
+        "bodyBatteryValueDescriptorKey": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Name of the column described by this descriptor: timestamp, bodyBatteryLevel, bodyBatteryStatus, or bodyBatteryVersion."
+        }
+      }
+    }
+  }
+}

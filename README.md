@@ -1,5 +1,7 @@
 # garmin-export
 
+[![CI](https://github.com/tsubery/garmin-export/actions/workflows/ci.yml/badge.svg)](https://github.com/tsubery/garmin-export/actions/workflows/ci.yml)
+
 **Own your Garmin data, automatically, every day.**
 
 > [!IMPORTANT]
@@ -33,7 +35,7 @@ secrets, and the included [GitHub Actions workflow](#github-actions) syncs the l
 - **Easy to hack on:** End-to-end tests against a fake Garmin API, and an [llms.txt](llms.txt)
   that gets your coding assistant up to speed in seconds.
 
-### Quick start
+## Quick start
 
 ```sh
 pip install git+https://github.com/tsubery/garmin-export
@@ -224,7 +226,10 @@ profile/garmin.weight-goals.json
 ```
 
 File contents are the API responses as returned, only split by day. A day with no data gets no
-file. `garmin-export datasets` lists every dataset. `-d` picks datasets and `-x` skips some, in
+file. [`schemas/datasets.json`](schemas/datasets.json) lists every kind of file with its folder, file name
+pattern and when it becomes final, and links a JSON Schema for each, generated from Garmin's API spec
+(for example [`schemas/sleep.schema.json`](schemas/sleep.schema.json)). Tools and LLMs can read them
+without running anything. `garmin-export datasets` lists every dataset. `-d` picks datasets and `-x` skips some, in
 both modes, e.g. `-x menstrual-cycle,menstrual-day`.
 
 ## Behaviour
@@ -253,12 +258,17 @@ both modes, e.g. `-x menstrual-cycle,menstrual-day`.
 ## Development
 
 ```sh
-PYTHONPATH=src python3 -m unittest discover -s tests
+pip install -e '.[test,coverage,lint]'
+python -m unittest discover -s tests
+coverage run -m unittest discover -s tests && coverage report   # CI fails below 85% branch coverage
+ruff check .
 ```
 
-The end-to-end tests run the CLI against a local fake of both the Garmin and Homefolder APIs.
-[llms.txt](llms.txt) is the map of the code, its invariants and its debugging aids, written for
-coding assistants and useful to people too.
+The end-to-end tests run the CLI against a local fake of both the Garmin and Homefolder APIs. CI runs lint, then the tests on Python 3.15 against the installed package with the coverage
+gate; Dependabot keeps the pinned tools and actions current. `schemas/` is generated: after changing what
+is written, run `PYTHONPATH=src python3 tools/generate_schemas.py`, and the tests check the end-to-end
+output against it. [llms.txt](llms.txt) maps the code, its invariants and its output for coding
+assistants, and is useful to people too.
 
 ## License
 
