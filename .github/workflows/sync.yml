@@ -55,9 +55,9 @@ jobs:
       - name: Not configured
         if: env.ENABLED != 'true'
         run: echo "::notice::Sync is off until the HOMEFOLDER_ORIGIN or S3_DESTINATION secret is set (see README.md)."
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
         if: env.ENABLED == 'true'
-      - uses: actions/setup-python@v6
+      - uses: actions/setup-python@v7
         if: env.ENABLED == 'true'
         with:
           python-version: "3.12"
